@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jarrón Sostenible — Sólidos de Revolución (PPI)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --board: #2f5646;
+      --board-dark: #234235;
+      --card: rgba(30, 56, 45, 0.88);
+      --card-inner: rgba(20, 40, 32, 0.72);
+      --chalk: #ffffff;
+      --chalk-soft: #e2ede8;
+      --lavender: #a899ff;
+      --amber: #f6b96e;
+      --border: rgba(255, 255, 255, 0.22);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--board);
+      color: var(--chalk);
+      font-family: 'Andale Mono', monospace;
+      overflow-x: hidden;
+    }
+
+    /* Fondo fijo tipo tablero verde con trazos de tiza */
+    .chalkboard-bg {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 18px 64px;
+    }
+
+    header.hero {
+      text-align: center;
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 22px;
+      padding: 22px 24px;
+      margin-bottom: 18px;
+      backdrop-filter: blur(4px);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+    }
+
+    h1, h2, h3, h4, .tab-btn, .chalk-title {
+      font-family: 'Andale Mono', monospace;
+      letter-spacing: 0.4px;
+    }
+
+    header.hero h1 {
+      margin: 0 0 6px;
+      font-size: clamp(2rem, 4.2vw, 2.9rem);
+      color: var(--chalk);
+    }
+
+    header.hero p {
+      margin: 0;
+      color: var(--chalk-soft);
+      font-size: 1rem;
+      max-width: 780px;
+      margin-inline: auto;
+    }
+
+    /* Pestañas de navegación */
+    nav.tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      font-size: 1.08rem;
+      padding: 10px 15px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: rgba(35, 66, 53, 0.85);
+      color: var(--chalk-soft);
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease, color 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--amber);
+      color: var(--chalk);
+    }
+
+    .tab-btn.active {
+      background: var(--chalk);
+      color: var(--board-dark);
+      border-color: var(--chalk);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+    }
+
+    .panel {
+      display: none;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .panel.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      padding: 22px 24px;
+      margin-bottom: 18px;
+      backdrop-filter: blur(4px);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.85rem;
+      color: var(--amber);
+    }
+
+    .card h3 {
+      margin: 14px 0 8px;
+      font-size: 1.38rem;
+      color: var(--chalk);
+    }
+
+    .card p, .card li {
+      color: var(--chalk-soft);
+      line-height: 1.68;
+      font-size: 0.99rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+      align-items: start;
+    }
+
+    .formula-box {
+      background: var(--card-inner);
+      border: 2px dashed rgba(246, 185, 110, 0.7);
+      border-radius: 14px;
+      padding: 13px 16px;
+      margin: 12px 0;
+      font-family: 'Andale Mono', monospace;
+      font-size: 0.98rem;
+      color: var(--chalk);
+      overflow-x: auto;
+    }
+
+    .step-item {
+      background: var(--card-inner);
+      border-left: 5px solid var(--lavender);
+      border-radius: 12px;
+      padding: 12px 15px;
+      margin-bottom: 12px;
+    }
+
+    .step-item strong {
+      color: var(--amber);
+      font-family: 'Andale Mono', monospace;
+      font-size: 1.08rem;
+    }
+
+    .step-item {
+      background: var(--card-inner);
+      border-left: 5px solid var(--lavender);
+      border-radius: 12px;
+      padding: 12px 15px;
+      margin-bottom: 12px;
+    }
+
+    .step-item strong {
+      color: var(--amber);
+      font-family: 'Patrick Hand', cursive, sans-serif;
+      font-size: 1.2rem;
+    }
+
+    .slider-group {
+      background: var(--card-inner);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .slider-group label {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--chalk);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--amber);
+      cursor: pointer;
+    }
+
+    .svg-box {
+      background: var(--card-inner);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .metric-pill {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(168, 153, 255, 0.2);
+      border: 1.5px solid var(--lavender);
+      color: var(--chalk);
+      font-weight: 700;
+      font-size: 1.02rem;
+    }
+
+    .link-btn, .exercise-btn {
+      display: inline-block;
+      font-family: 'Andale Mono', monospace;
+      font-size: 1.02rem;
+      padding: 11px 18px;
+      border-radius: 14px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.14s ease, filter 0.15s ease;
+    }
+
+    .link-btn {
+      background: var(--amber);
+      color: #1e2923;
+      font-weight: 700;
+    }
+
+    .exercise-btn {
+      background: var(--lavender);
+      color: #18221e;
+      font-weight: 700;
+    }
+
+    .exercise-btn.amber { background: var(--amber); }
+    .exercise-btn.chalk { background: var(--chalk); }
+
+    .link-btn:hover, .exercise-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.05);
+    }
+
+    table.ilate {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      background: var(--card-inner);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    table.ilate th, table.ilate td {
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      text-align: left;
+    }
+
+    table.ilate th {
+      background: rgba(246, 185, 110, 0.22);
+      color: var(--amber);
+      font-family: 'Andale Mono', monospace;
+      font-size: 1.08rem;
+    }
+
+    .exercise-display {
+      margin-top: 16px;
+      background: var(--card-inner);
+      border: 2px dashed var(--amber);
+      border-radius: 16px;
+      padding: 18px;
+      min-height: 110px;
+    }
+
+    .exercise-tag {
+      display: inline-block;
+      padding: 3px 11px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: rgba(168, 153, 255, 0.24);
+      color: var(--lavender);
+      margin-bottom: 8px;
+    }
+
+    @media (max-width: 640px) {
+      .app { padding: 14px 12px 48px; }
+      .card { padding: 16px; }
+      .tab-btn { font-size: 0.98rem; padding: 8px 11px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Fondo verde de tiza inspirado en las imágenes de referencia -->
+  <svg class="chalkboard-bg" viewBox="0 0 1440 810" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <rect width="1440" height="810" fill="#2f5646" />
+    <!-- Ondas orgánicas más oscuras -->
+    <path d="M 0 0 L 295 0 Q 250 130 140 165 Q 65 190 0 260 Z" fill="#234235" opacity="0.7" />
+    <path d="M 760 0 L 1440 0 L 1440 330 Q 1300 325 1230 220 Q 1150 95 975 110 Q 775 125 760 0 Z" fill="#234235" opacity="0.7" />
+    <path d="M 0 400 Q 160 440 190 615 Q 225 760 460 810 L 0 810 Z" fill="#234235" opacity="0.7" />
+    <path d="M 1440 600 L 1440 810 L 1090 810 Q 1140 680 1230 665 Q 1330 650 1440 600 Z" fill="#234235" opacity="0.7" />
+
+    <!-- Trapecio y fórmula superior izquierda -->
+    <g stroke="#ffffff" stroke-width="2.2" fill="none" opacity="0.82" font-family="Andale Mono, monospace" font-size="22">
+      <path d="M 10 10 L 20 88 L 250 88 L 210 10" />
+      <line x1="65" y1="10" x2="65" y2="88" stroke-dasharray="6,5" />
+      <rect x="65" y="72" width="16" height="16" />
+      <text x="76" y="55" fill="#ffffff" stroke="none">h</text>
+      <text x="122" y="114" fill="#ffffff" stroke="none">b</text>
+      <text x="48" y="162" fill="#ffffff" stroke="none" font-size="24">A = (a+b)/2 · h</text>
+    </g>
+
+    <!-- Ecuación cuadrática superior derecha -->
+    <text x="1110" y="92" fill="#ffffff" opacity="0.84" font-family="Andale Mono, monospace" font-size="26">ax² + bx + c = 0</text>
+
+    <!-- Círculo izquierda -->
+    <g stroke="#ffffff" stroke-width="2.2" fill="none" opacity="0.82" font-family="Andale Mono, monospace" font-size="24">
+      <circle cx="14" cy="480" r="78" />
+      <line x1="14" y1="480" x2="92" y2="480" />
+      <text x="48" y="470" fill="#ffffff" stroke="none">r</text>
+      <text x="14" y="600" fill="#ffffff" stroke="none">2πr</text>
+    </g>
+
+    <!-- Propiedad conmutativa inferior izquierda -->
+    <text x="64" y="740" fill="#ffffff" opacity="0.84" font-family="Andale Mono, monospace" font-size="26">a + b = b + a</text>
+
+    <!-- Triángulo equilátero derecha -->
+    <g stroke="#ffffff" stroke-width="2.2" fill="none" opacity="0.82" font-family="Andale Mono, monospace" font-size="20">
+      <polygon points="1392,232 1320,342 1435,342" />
+      <text x="1330" y="285" fill="#ffffff" stroke="none">a</text>
+      <text x="1380" y="366" fill="#ffffff" stroke="none">a</text>
+      <text x="1312" y="420" fill="#ffffff" stroke="none" font-size="22">A = √3/4 a²</text>
+    </g>
+
+    <!-- Triángulo rectángulo inferior derecha -->
+    <g stroke="#ffffff" stroke-width="2.2" fill="none" opacity="0.82" font-family="Andale Mono, monospace" font-size="22">
+      <path d="M 1220 580 L 1220 725 L 1430 672 Z" />
+      <rect x="1220" y="707" width="18" height="18" />
+      <text x="1192" y="662" fill="#ffffff" stroke="none">a</text>
+      <text x="1315" y="745" fill="#ffffff" stroke="none">b</text>
+      <text x="1352" y="625" fill="#ffffff" stroke="none">c</text>
+      <text x="1260" y="795" fill="#ffffff" stroke="none" font-size="24">a² + b² = c²</text>
+    </g>
+
+    <!-- Ecuación cuadrática superior derecha -->
+    <text x="1110" y="92" fill="#ffffff" opacity="0.84" font-family="Patrick Hand, cursive" font-size="30">ax² + bx + c = 0</text>
+
+    <!-- Círculo izquierda -->
+    <g stroke="#ffffff" stroke-width="2.2" fill="none" opacity="0.82" font-family="Patrick Hand, cursive" font-size="26">
+      <circle cx="14" cy="480" r="78" />
+      <line x1="14" y1="480" x2="92" y2="480" />
+      <text x="48" y="470" fill="#ffffff" stroke="none">r</text>
+      <text x="14" y="600" fill="#ffffff" stroke="none">2πr</text>
+    </g>
+
+    <!-- Propiedad conmutativa inferior izquierda -->
+    <text x="64" y="740" fill="#ffffff" opacity="0.84" font-family="Patrick Hand, cursive" font-size="30">a + b = b + a</text>
+
+    <!-- Triángulo equilátero derecha -->
+    <g stroke="#ffffff" stroke-width="2.2" fill="none" opacity="0.82" font-family="Patrick Hand, cursive" font-size="22">
+      <polygon points="1392,232 1320,342 1435,342" />
+      <text x="1330" y="285" fill="#ffffff" stroke="none">a</text>
+      <text x="1380" y="366" fill="#ffffff" stroke="none">a</text>
+      <text x="1312" y="420" fill="#ffffff" stroke="none" font-size="26">A = √3/4 a²</text>
+    </g>
+
+    <!-- Triángulo rectángulo inferior derecha -->
+    <g stroke="#ffffff" stroke-width="2.2" fill="none" opacity="0.82" font-family="Patrick Hand, cursive" font-size="24">
+      <path d="M 1220 580 L 1220 725 L 1430 672 Z" />
+      <rect x="1220" y="707" width="18" height="18" />
+      <text x="1192" y="662" fill="#ffffff" stroke="none">a</text>
+      <text x="1315" y="745" fill="#ffffff" stroke="none">b</text>
+      <text x="1352" y="625" fill="#ffffff" stroke="none">c</text>
+      <text x="1260" y="795" fill="#ffffff" stroke="none" font-size="28">a² + b² = c²</text>
+    </g>
+  </svg>
+
+  <div class="app">
+    <header class="hero">
+      <h1>Sólidos de Revolución y Técnicas de Integración</h1>
+      <p>Modelación matemática de jarrones impresos en 3D bajo el enfoque del Paradigma Pedagógico Ignaciano (PPI).</p>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Pestañas PPI">
+      <button class="tab-btn active" data-tab="contexto">1. Contexto</button>
+      <button class="tab-btn" data-tab="exp-volumen">2. Exp. Volumen</button>
+      <button class="tab-btn" data-tab="exp-sust">3. Exp. Sustitución</button>
+      <button class="tab-btn" data-tab="refl-sust">4. Refl. Sustitución</button>
+      <button class="tab-btn" data-tab="exp-partes">5. Exp. Por Partes</button>
+      <button class="tab-btn" data-tab="refl-partes">6. Refl. Por Partes</button>
+      <button class="tab-btn" data-tab="accion">7. Acción</button>
+    </nav>
+
+    <!-- 1. CONTEXTO -->
+    <section id="contexto" class="panel active">
+      <div class="card">
+        <h2>Contexto</h2>
+        <div class="grid-2">
+          <div>
+            <p>
+              <strong>Cecilia</strong>, geógrafa brasileña de la Escola da Cidade (Universidad de Sao Paulo), llegó a Bogotá con el objetivo de descifrar cómo convergen el patrimonio colonial, el dinamismo financiero y la resistencia ecológica en el núcleo fundacional de la ciudad: <strong>La Candelaria y el Centro Internacional</strong>. Este documento presenta la tercera fase de su trabajo de grado. Aquí, Cecilia trabajará sobre otros proyectos relacionados con áreas y técnicas de integración matemática.
+            </p>
+            <p>
+              En esta oportunidad, Cecilia ha reconocido diferentes negocios que antes se dedicaban a impresiones y fotocopias en el centro de la ciudad y que con el auge tecnológico han buscado innovar, vendiendo <strong>impresiones en 3D</strong>. Hubo un negocio que le llamó la atención: se dedican a imprimir jarrones en 3D. Ella quiere analizar las funciones matemáticas de los jarrones base, pasarlos al programa de la empresa y calcular el volumen de cada uno para poder conocer el material que se va a utilizar en cada impresión.
+            </p>
+            <p>Ella encontró que la función que describe la silueta (su radio) de este jarrón es:</p>
+            <div class="formula-box">
+              r(x) = 0.02x³ − 0.35x² + 1.5x + 3
+            </div>
+            <p>Donde <strong>x</strong> es la medida en pulgadas. Su altura es de <strong>10 pulgadas</strong>.</p>
+          </div>
+          <div class="svg-box">
+            <svg id="svgContextVase" viewBox="0 0 420 260" width="100%"></svg>
+            <span class="metric-pill">Perfil base: r(x) en [0, 10] pulgadas</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. EXPERIENCIA: VOLUMEN -->
+    <section id="exp-volumen" class="panel">
+      <div class="card">
+        <h2>Experiencia — Volumen de un sólido de revolución</h2>
+        <p>Para poder hallar su volumen, utilizamos la expresión:</p>
+        <div class="formula-box">
+          V = π ∫₀ʰ [r(x)]² dx
+        </div>
+        <p>Donde <strong>x</strong> es la variable, <strong>h</strong> es la altura de nuestro sólido y <strong>r(x)</strong> la función que representa el radio del sólido. Así:</p>
+
+        <div class="step-item">
+          <strong>Paso 1: Planteo la integral</strong>
+          <p>Recordando que V = π ∫₀ʰ [r(x)]² dx:</p>
+          <div class="formula-box">V = π ∫₀¹⁰ [0.02x³ − 0.35x² + 1.5x + 3]² dx</div>
+        </div>
+
+        <div class="step-item">
+          <strong>Paso 2: Resuelvo la potencia (esto se aplica si es posible)</strong>
+          <div class="formula-box">V = π ∫₀¹⁰ (0.0004x⁶ − 0.014x⁵ + 0.1825x⁴ − 0.93x³ + 0.15x² + 9x + 9) dx</div>
+        </div>
+
+        <div class="step-item">
+          <strong>Paso 3: Integramos</strong>
+          <div class="formula-box">
+            V = π [ 0.0004x⁷/7 − 0.014x⁶/6 + 0.1825x⁵/5 − 0.93x⁴/4 + 0.15x³/3 + 9x²/2 + 9x ] |₀¹⁰<br />
+            = π [ 153.1 − 0 ] = 153.1π
+          </div>
+        </div>
+
+        <div class="step-item">
+          <strong>Paso 4: Multiplico por π, que es mi constante</strong>
+          <div class="formula-box">V = 153.1π = 480.96</div>
+          <p><strong>Resultado:</strong> El volumen del sólido de revolución es de <strong>480.96 unidades cúbicas</strong> (pulgadas cúbicas).</p>
+        </div>
+
+        <h3>Actividad práctica para estudiantes</h3>
+        <p>Con ayuda del siguiente tutorial, van a crear su propio sólido de revolución usando la imagen del objeto que quieran y, aplicando la expresión, van a hallar su volumen:</p>
+        <a class="link-btn" href="https://drive.google.com/file/d/1Ysu6rKvCqSnbHIoI9zVd3CoFD651NYmw/view?usp=sharing" target="_blank" rel="noopener noreferrer">
+          Abrir tutorial de sólidos de revolución
+        </a>
+      </div>
+    </section>
+
+    <!-- 3. EXPERIENCIA: MÉTODO DE SUSTITUCIÓN -->
+    <section id="exp-sust" class="panel">
+      <div class="card">
+        <h2>Experiencia — Método de sustitución</h2>
+        <p>En caso de que la función resultante no se pueda integrar directamente, aplicamos el método de sustitución. Si nuestra función es:</p>
+        <div class="formula-box">r(x) = √(x · e⁻ᵏˣ²)</div>
+        <p>Donde <strong>k</strong> es una constante y usamos una altura <strong>h</strong>.</p>
+
+        <div class="grid-2">
+          <div>
+            <div class="slider-group">
+              <label for="subK"><span>Parámetro k</span><span id="subKVal">1.0</span></label>
+              <input id="subK" type="range" min="0.5" max="2.5" step="0.1" value="1" />
+            </div>
+            <div class="slider-group">
+              <label for="subH"><span>Altura h</span><span id="subHVal">2.0</span></label>
+              <input id="subH" type="range" min="0.5" max="4.0" step="0.1" value="2" />
+            </div>
+            <span class="metric-pill" id="subVolPill">V ≈ 1.542 u³</span>
+          </div>
+          <div class="svg-box">
+            <svg id="svgSubPlot" viewBox="0 0 420 250" width="100%"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. REFLEXIÓN: MÉTODO DE SUSTITUCIÓN -->
+    <section id="refl-sust" class="panel">
+      <div class="card">
+        <h2>Reflexión — Método de sustitución</h2>
+        <p>Para solucionar la integral, primero la resolvemos <strong>sin límites</strong> usando el método de sustitución, y al final evaluamos el intervalo <strong>[0, 2]</strong>:</p>
+
+        <div class="step-item">
+          <strong>Paso 1: Identificamos la función interna (cambio de variable u)</strong>
+          <div class="formula-box">u = −x²</div>
+        </div>
+
+        <div class="step-item">
+          <strong>Paso 2: Derivamos u para hallar du</strong>
+          <div class="formula-box">du = −2x dx &nbsp;&nbsp;⇒&nbsp;&nbsp; du / (−2x) = dx</div>
+          <p>Si en la función principal podemos reconocer fácilmente dónde está <em>du</em> (para nuestro ejemplo −2x dx), lo sustituimos directamente; si no, despejamos <em>dx</em>.</p>
+        </div>
+
+        <div class="step-item">
+          <strong>Paso 3: Sustituimos u y dx en la integral indefinida</strong>
+          <div class="formula-box">∫ x · e⁻ˣ² dx = ∫ x · eᵘ · (du / −2x)</div>
+        </div>
+
+        <div class="step-item">
+          <strong>Paso 4: Operamos lo que sea posible (cancelamos x)</strong>
+          <div class="formula-box">= ∫ eᵘ · (du / −2)</div>
+        </div>
+
+        <div class="step-item">
+          <strong>Paso 5: Sacamos las constantes de la integral</strong>
+          <div class="formula-box">= −(1 / 2) ∫ eᵘ du</div>
+        </div>
+
+        <div class="step-item">
+          <strong>Paso 6: Resolvemos la integral</strong>
+          <div class="formula-box">= −(1 / 2) · eᵘ</div>
+        </div>
+
+        <div class="step-item">
+          <strong>Paso 7: Regresamos el cambio de variable, multiplicamos por π y evaluamos en [0, 2]</strong>
+          <div class="formula-box">
+            V = −(π / 2) [ e⁻ˣ² ] |₀² = −(π / 2) [ e⁻⁴ − e⁰ ] = −(π / 2) [ 1/e⁴ − 1 ] = (π(e⁴ − 1)) / (2e⁴) ≈ 1.542
+          </div>
+          <p>Es decir que el volumen del sólido de revolución es de <strong>1.542 unidades cúbicas</strong>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. EXPERIENCIA: MÉTODO POR PARTES -->
+    <section id="exp-partes" class="panel">
+      <div class="card">
+        <h2>Experiencia — Método por partes</h2>
+        <p>Cuando en la integral aparecen dos funciones multiplicándose, aplicamos integración por partes. Si nuestra función es:</p>
+        <div class="formula-box">r(x) = √(k * x * e^x)</div>
+        <p>Donde <strong>k</strong> es una constante que representa una escala y usamos una altura <strong>h</strong>.</p>
+
+        <div class="grid-2">
+          <div>
+            <div class="slider-group">
+              <label for="partK"><span>Escala k</span><span id="partKVal">1.0</span></label>
+              <input id="partK" type="range" min="0.5" max="2.5" step="0.1" value="1" />
+            </div>
+            <div class="slider-group">
+              <label for="partH"><span>Altura h</span><span id="partHVal">2.0</span></label>
+              <input id="partH" type="range" min="0.5" max="3.0" step="0.1" value="2" />
+            </div>
+            <span class="metric-pill" id="partVolPill">V ≈ 26.35 u³</span>
+          </div>
+          <div class="svg-box">
+            <svg id="svgPartPlot" viewBox="0 0 420 250" width="100%"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. REFLEXIÓN: MÉTODO POR PARTES -->
+    <section id="refl-partes" class="panel">
+      <div class="card">
+        <h2>Reflexión — Método por partes</h2>
+        <p>Para solucionar la integral, que no es directa, vamos a utilizar el método por partes porque encontramos dos funciones que se están multiplicando:</p>
+
+        <div class="step-item">
+          <strong>Paso 3: Aplicamos la fórmula ∫ u dv = u·v − ∫ v du (sin límites)</strong>
+          <div class="formula-box">
+            ∫ x · eˣ dx = x · eˣ − ∫ eˣ · 1 dx = x · eˣ − ∫ eˣ dx
+          </div>
+        </div>
+
+        <div class="step-item">
+          <strong>Paso 4: Resolvemos la integral que nos quedó</strong>
+          <div class="formula-box">= x·eˣ − eˣ = eˣ(x − 1)</div>
+        </div>
+
+        <div class="step-item">
+          <strong>Paso 5: Multiplicamos por π y evaluamos en el intervalo [0, 2]</strong>
+          <div class="formula-box">
+            V = π [ eˣ(x − 1) ] |₀² = π [ e²(2 − 1) − e⁰(0 − 1) ] = π [ e² − (−1) ] = π(e² + 1) = 8.39π ≈ 26.35
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. ACCIÓN -->
+    <section id="accion" class="panel">
+      <div class="card">
+        <h2>Acción — Ejercicios para practicar</h2>
+        <p>Haz clic en cada botón para generar un ejercicio aleatorio y poner en práctica los métodos trabajados en las pestañas anteriores:</p>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px;">
+          <button class="exercise-btn amber" id="btnVolEx" type="button">Ejercicios de volumen</button>
+          <button class="exercise-btn" id="btnSubEx" type="button">Ejercicios por sustitución</button>
+          <button class="exercise-btn chalk" id="btnPartEx" type="button">Ejercicios por partes</button>
+        </div>
+
+        <div class="exercise-display" id="exerciseBox">
+          <span class="exercise-tag">Listo para practicar</span>
+          <p style="margin: 6px 0 0;">Selecciona uno de los tres botones de arriba para mostrar un ejercicio aleatorio.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Navegación entre pestañas
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const panels = document.querySelectorAll('.panel');
+    tabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        tabBtns.forEach((b) => b.classList.toggle('active', b === btn));
+        panels.forEach((p) => p.classList.toggle('active', p.id === target));
+      });
+    });
+
+    // 1. Gráfica del jarrón de Contexto
+    function drawContextVase() {
+      const svg = document.getElementById('svgContextVase');
+      const w = 420, h = 260, midY = h / 2;
+      const ptsTop = [], ptsBot = [];
+      for (let i = 0; i <= 50; i++) {
+        const x = (i / 50) * 10;
+        const r = 0.02 * x * x * x - 0.35 * x * x + 1.5 * x + 3;
+        const sx = 45 + (x / 10) * (w - 90);
+        const syTop = midY - r * 18;
+        const syBot = midY + r * 18;
+        ptsTop.push(`${sx.toFixed(1)},${syTop.toFixed(1)}`);
+        ptsBot.push(`${sx.toFixed(1)},${syBot.toFixed(1)}`);
+      }
+      const poly = ptsTop.concat(ptsBot.reverse()).join(' ');
+      svg.innerHTML = `
+        <line x1="25" y1="${midY}" x2="${w - 25}" y2="${midY}" stroke="#ffffff" stroke-opacity="0.45" stroke-dasharray="5,5" />
+        <polygon points="${poly}" fill="#f6b96e" fill-opacity="0.38" stroke="#f6b96e" stroke-width="2.6" />
+        <polyline points="${ptsTop.join(' ')}" fill="none" stroke="#ffffff" stroke-width="2.6" />
+        <text x="16" y="24" fill="#ffffff" font-family="Andale Mono, monospace" font-size="13">r(x) = 0.02x³ - 0.35x² + 1.5x + 3</text>
+      `;
+    }
+
+    // 3. Simulador Sustitución
+    function drawPlot(svgId, xs, ys, maxX, maxY, color, label) {
+      const svg = document.getElementById(svgId);
+      const w = 420, h = 250, padL = 42, padR = 20, padT = 28, padB = 34;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+      const pts = xs.map((x, i) => {
+        const sx = padL + (x / maxX) * plotW;
+        const sy = padT + plotH - (ys[i] / maxY) * plotH;
+        return `${sx.toFixed(1)},${sy.toFixed(1)}`;
+      }).join(' ');
+      svg.innerHTML = `
+        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${h - padB}" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1.8" />
+        <line x1="${padL}" y1="${h - padB}" x2="${w - padR}" y2="${h - padB}" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1.8" />
+        <polyline points="${pts}" fill="none" stroke="${color}" stroke-width="3" />
+        <text x="${padL + 6}" y="20" fill="#ffffff" font-family="Andale Mono, monospace" font-size="13">${label}</text>
+        <text x="${w - 30}" y="${h - 10}" fill="#e2ede8" font-size="12">h=${maxX.toFixed(1)}</text>
+        <text x="${padL - 8}" y="${h - 10}" fill="#e2ede8" font-size="12">0</text>
+      `;
+    }
+
+    const subK = document.getElementById('subK');
+    const subH = document.getElementById('subH');
+    function updateSub() {
+      const k = parseFloat(subK.value);
+      const h = parseFloat(subH.value);
+      document.getElementById('subKVal').textContent = k.toFixed(1);
+      document.getElementById('subHVal').textContent = h.toFixed(1);
+      const vol = Math.PI * (1 - Math.exp(-k * h * h)) / (2 * k);
+      document.getElementById('subVolPill').textContent = `V ≈ ${vol.toFixed(3)} u³`;
+
+      const xs = [], ys = [];
+      let maxY = 0.6;
+      for (let i = 0; i <= 50; i++) {
+        const x = (i / 50) * h;
+        const y = Math.sqrt(Math.max(x * Math.exp(-k * x * x), 0));
+        xs.push(x);
+        ys.push(y);
+        if (y > maxY) maxY = y * 1.15;
+      }
+      drawPlot('svgSubPlot', xs, ys, h, maxY, '#f6b96e', `r(x) = √(x · e⁻${k.toFixed(1)}ˣ²)`);
+    }
+    subK.addEventListener('input', updateSub);
+    subH.addEventListener('input', updateSub);
+
+    // 5. Simulador Por Partes
+    const partK = document.getElementById('partK');
+    const partH = document.getElementById('partH');
+    function updatePart() {
+      const k = parseFloat(partK.value);
+      const h = parseFloat(partH.value);
+      document.getElementById('partKVal').textContent = k.toFixed(1);
+      document.getElementById('partHVal').textContent = h.toFixed(1);
+      const vol = Math.PI * k * ((h - 1) * Math.exp(h) + 1);
+      document.getElementById('partVolPill').textContent = `V ≈ ${vol.toFixed(2)} u³`;
+
+      const xs = [], ys = [];
+      let maxY = 1;
+      for (let i = 0; i <= 50; i++) {
+        const x = (i / 50) * h;
+        const y = Math.sqrt(Math.max(k * x * Math.exp(x), 0));
+        xs.push(x);
+        ys.push(y);
+        if (y > maxY) maxY = y * 1.1;
+      }
+      drawPlot('svgPartPlot', xs, ys, h, maxY, '#a899ff', `r(x) = √(${k.toFixed(1)} * x * e^x)`);
+    }
+    partK.addEventListener('input', updatePart);
+    partH.addEventListener('input', updatePart);
+
+    // 7. Generadores de ejercicios aleatorios
+    const volExercises = [
+      { r: 'r(x) = 0.5x + 2', h: 6 },
+      { r: 'r(x) = 0.2x² + 1.5', h: 5 },
+      { r: 'r(x) = -0.1x² + x + 3', h: 8 },
+      { r: 'r(x) = 0.1x² + 0.4x + 2', h: 4 },
+      { r: 'r(x) = 0.05x³ + 2', h: 3 },
+      { r: 'r(x) = 0.3x + 2.5', h: 10 },
+      { r: 'r(x) = -0.05x² + 0.6x + 2', h: 7 },
+      { r: 'r(x) = 0.25x + 1', h: 9 }
+    ];
+
+    const subExercises = [
+      '∫ 2x · (x² + 1)⁴ dx',
+      '∫ x · e^(x²) dx',
+      '∫ (3x²) / (x³ + 5) dx',
+      '∫ 2x · √(x² + 4) dx',
+      '∫ cos(3x) dx',
+      '∫ e^(2x + 1) dx',
+      '∫ x · sen(x²) dx',
+      '∫ (ln x) / x dx'
+    ];
+
+    const partExercises = [
+      '∫ x · eˣ dx',
+      '∫ x · e^(2x) dx',
+      '∫ x · ln(x) dx',
+      '∫ x · sen(x) dx',
+      '∫ x · cos(x) dx',
+      '∫ x² · eˣ dx',
+      '∫ x² · ln(x) dx',
+      '∫ ln(x) dx'
+    ];
+
+    const box = document.getElementById('exerciseBox');
+    function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+    document.getElementById('btnVolEx').addEventListener('click', () => {
+      const ex = pick(volExercises);
+      box.innerHTML = `
+        <span class="exercise-tag">Ejercicio de volumen</span>
+        <div class="formula-box">Función radio: ${ex.r} &nbsp;&nbsp;|&nbsp;&nbsp; Altura: h = ${ex.h}</div>
+      `;
+    });
+
+    document.getElementById('btnSubEx').addEventListener('click', () => {
+      const ex = pick(subExercises);
+      box.innerHTML = `
+        <span class="exercise-tag">Ejercicio por sustitución</span>
+        <div class="formula-box">${ex}</div>
+        <p style="margin:6px 0 0;">Identifica <em>u</em>, calcula <em>du</em> y resuelve la integral.</p>
+      `;
+    });
+
+    document.getElementById('btnPartEx').addEventListener('click', () => {
+      const ex = pick(partExercises);
+      box.innerHTML = `
+        <span class="exercise-tag">Ejercicio por partes</span>
+        <div class="formula-box">${ex}</div>
+        <p style="margin:6px 0 0;">Usa la tabla ILATE para elegir <em>u</em> y <em>dv</em>, luego aplica ∫ u dv = u·v − ∫ v du.</p>
+      `;
+    });
+
+    // Inicializar todo
+    drawContextVase();
+    updateSub();
+    updatePart();
+  </script>
+</body>
+</html>
