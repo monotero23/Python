@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jumping Rabbit — Recta Numérica Interactiva</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: #96cb4b;
+    }
+
+    .scene {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    canvas#worldCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Título superior estilo cómic */
+    .title-banner {
+      position: absolute;
+      top: 18px;
+      right: 6%;
+      pointer-events: none;
+      z-index: 10;
+      text-align: center;
+      transform: rotate(-3deg);
+    }
+
+    .title-banner h1 {
+      margin: 0;
+      font-family: 'Bangers', cursive;
+      font-size: clamp(2.4rem, 6vw, 4.4rem);
+      letter-spacing: 3px;
+      color: #3d4042;
+      text-shadow: 3px 3px 0px rgba(255,255,255,0.45);
+      line-height: 0.95;
+    }
+
+    .sparkle {
+      position: absolute;
+      color: #ffc957;
+      font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+      filter: drop-shadow(0 2px 3px rgba(0,0,0,0.15));
+    }
+    .sparkle.left { top: -12px; left: -28px; }
+    .sparkle.right { bottom: -10px; right: -26px; }
+
+    /* Panel de controles inferior */
+    .controls-bar {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(960px, 94vw);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 20px;
+      background: rgba(150, 203, 75, 0.88);
+      border: 2px solid rgba(255, 255, 255, 0.55);
+      border-radius: 20px;
+      backdrop-filter: blur(4px);
+      z-index: 20;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
+    }
+
+    .inputs-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .inputs-group input[type="number"] {
+      width: 66px;
+      height: 46px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      text-align: center;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      background: #ffffff;
+      color: #111827;
+      outline: none;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.08);
+    }
+
+    .inputs-group input[type="number"]:focus {
+      border-color: #ef4444;
+    }
+
+    .status-text {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #111827;
+      min-width: 195px;
+      text-align: center;
+    }
+
+    .actions-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Botón LET'S GO estilo cómic */
+    .btn-lets-go {
+      position: relative;
+      background: linear-gradient(180deg, #ffea59 0%, #f5b921 100%);
+      color: #b91c1c;
+      border: 3px solid #1f2937;
+      border-radius: 16px;
+      padding: 8px 18px;
+      font-family: 'Bangers', cursive;
+      font-size: 1.6rem;
+      letter-spacing: 1.5px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #1f2937, 0 8px 14px rgba(0,0,0,0.22);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      transform: rotate(-2deg);
+    }
+
+    .btn-lets-go:hover {
+      filter: brightness(1.06);
+      transform: rotate(-2deg) scale(1.04);
+    }
+
+    .btn-lets-go:active {
+      transform: rotate(-2deg) translateY(3px);
+      box-shadow: 0 1px 0 #1f2937;
+    }
+
+    .btn-reset {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 3px solid #ffffff;
+      background: linear-gradient(180deg, #56ccf2 0%, #2f80ed 100%);
+      color: #ffffff;
+      font-size: 1.45rem;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.22);
+      transition: transform 0.2s ease;
+    }
+
+    .btn-reset:hover {
+      transform: rotate(90deg) scale(1.06);
+    }
+
+    /* Mensaje sutil si los números son iguales o muy lejanos */
+    .toast-msg {
+      position: absolute;
+      top: 18px;
+      left: 18px;
+      background: rgba(17, 24, 39, 0.85);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      z-index: 30;
+      pointer-events: none;
+    }
+    .toast-msg.show { opacity: 1; }
+
+    @media (max-width: 680px) {
+      .controls-bar {
+        justify-content: center;
+        padding: 10px 14px;
+      }
+      .title-banner { right: 50%; transform: translateX(50%) rotate(-2deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="scene">
+    <div class="title-banner">
+      <span class="sparkle left">✦</span>
+      <h1>JUMPING RABBIT</h1>
+      <span class="sparkle right">✦</span>
+    </div>
+
+    <div id="toast" class="toast-msg"></div>
+
+    <canvas id="worldCanvas"></canvas>
+
+    <div class="controls-bar">
+      <div class="inputs-group">
+        <span>Vamos a iniciar desde</span>
+        <input type="number" id="startInput" value="0" min="-20" max="50" />
+        <span>hasta</span>
+        <input type="number" id="endInput" value="0" min="-20" max="50" />
+      </div>
+
+      <div class="status-text" id="statusText">El conejo dio 0 saltos.</div>
+
+      <div class="actions-group">
+        <button class="btn-lets-go" id="goBtn" type="button">LET'S GO! ➜</button>
+        <button class="btn-reset" id="resetBtn" type="button" title="Reiniciar">↻</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('worldCanvas');
+    const ctx = canvas.getContext('2d');
+    const startInput = document.getElementById('startInput');
+    const endInput = document.getElementById('endInput');
+    const goBtn = document.getElementById('goBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const statusText = document.getElementById('statusText');
+    const toast = document.getElementById('toast');
+
+    // Paleta vibrante para los números del recorrido (0, 1, 2, 3...)
+    const jumpColors = [
+      '#3a7d34', // verde
+      '#c83e1d', // rojo ladrillo
+      '#e39e14', // amarillo mostaza
+      '#1e40af', // azul
+      '#3a7d34', // verde
+      '#c2410c', // naranja quemado
+      '#0284c7', // celeste
+      '#7e22ce', // morado
+      '#be123c'  // fucsia oscuro
+    ];
+
+    // Imágenes originales opcionales (colócalas en la misma carpeta que este HTML)
+    const imgFondo = new Image();
+    imgFondo.src = 'fondo.jpg';
+    const imgConejo = new Image();
+    imgConejo.src = 'conejo.png';
+
+    // Estado de la simulación
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let unitPx = 115; // distancia en píxeles entre números consecutivos
+
+    let startVal = 0;
+    let endVal = 0;
+    let currentUnit = 0;
+    let cameraUnit = 0; // centro de la cámara en unidades numéricas
+
+    let isJumping = false;
+    let jumpDirection = 1;
+    let jumpStepIndex = 0; // cuántos saltos completados
+    let totalJumpsNeeded = 0;
+    let jumpProgress = 0; // 0 a 1 dentro del salto actual
+    let lastTimestamp = 0;
+
+    // Rastro de arcos completados y números aparecidos
+    let visitedNodes = []; // [{ worldX, jumpNumber }]
+    let completedArcs = []; // [{ from, to }]
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2400);
+    }
+
+    function resize() {
+      const dpr = window.devicePixelRatio || 1;
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      unitPx = width < 640 ? 78 : 112;
+      draw();
+    }
+
+    window.addEventListener('resize', resize);
+
+    function worldToScreenX(u) {
+      // Mantiene el punto de la cámara cerca del 35% izquierdo-centro para ver bien el avance
+      return width * 0.32 + (u - cameraUnit) * unitPx;
+    }
+
+    function getNumberLineY() {
+      return height * 0.69;
+    }
+
+    function resetSimulation(clearInputs = false) {
+      if (clearInputs) {
+        startInput.value = 0;
+        endInput.value = 0;
+      }
+      startVal = parseInt(startInput.value, 10) || 0;
+      endVal = parseInt(endInput.value, 10) || 0;
+      isJumping = false;
+      currentUnit = startVal;
+      cameraUnit = startVal;
+      jumpStepIndex = 0;
+      jumpProgress = 0;
+      totalJumpsNeeded = Math.abs(endVal - startVal);
+      jumpDirection = endVal >= startVal ? 1 : -1;
+      visitedNodes = [];
+      completedArcs = [];
+      statusText.textContent = 'El conejo dio 0 saltos.';
+      draw();
+    }
+
+    function startJumping() {
+      startVal = parseInt(startInput.value, 10) || 0;
+      endVal = parseInt(endInput.value, 10) || 0;
+
+      if (Math.abs(endVal - startVal) > 40) {
+        showToast('Usa una distancia de máximo 40 saltos para mejor visualización.');
+        return;
+      }
+
+      resetSimulation();
+
+      if (startVal === endVal) {
+        visitedNodes.push({ worldX: startVal, jumpNumber: 0 });
+        statusText.textContent = 'El conejo dio 0 saltos.';
+        draw();
+        return;
+      }
+
+      // Mostrar el número 0 en el punto de partida
+      visitedNodes.push({ worldX: startVal, jumpNumber: 0 });
+      isJumping = true;
+      lastTimestamp = performance.now();
+      requestAnimationFrame(animate);
+    }
+
+    function animate(now) {
+      const dt = Math.min((now - lastTimestamp) / 1000, 0.05);
+      lastTimestamp = now;
+
+      if (isJumping) {
+        const jumpSpeed = 1.45; // saltos por segundo
+        jumpProgress += dt * jumpSpeed;
+
+        const fromUnit = startVal + jumpStepIndex * jumpDirection;
+        const toUnit = fromUnit + jumpDirection;
+
+        if (jumpProgress >= 1) {
+          jumpProgress = 0;
+          completedArcs.push({ from: fromUnit, to: toUnit });
+          jumpStepIndex++;
+          currentUnit = toUnit;
+          const signedStep = jumpStepIndex * jumpDirection;
+          visitedNodes.push({ worldX: toUnit, jumpNumber: signedStep });
+          const absStep = Math.abs(signedStep);
+          const dirLabel = jumpDirection < 0 ? ' hacia la izquierda' : '';
+          statusText.textContent = `El conejo dio ${absStep} ${absStep === 1 ? 'salto' : 'saltos'}${dirLabel}.`;
+
+          if (jumpStepIndex >= totalJumpsNeeded) {
+            isJumping = false;
+          }
+        } else {
+          currentUnit = fromUnit + (toUnit - fromUnit) * jumpProgress;
+        }
+      }
+
+      // Seguimiento suave de la cámara
+      const targetCam = currentUnit;
+      cameraUnit += (targetCam - cameraUnit) * Math.min(dt * 4.5, 1);
+
+      draw();
+
+      if (isJumping || Math.abs(targetCam - cameraUnit) > 0.01) {
+        requestAnimationFrame(animate);
+      }
+    }
+
+    function drawBackground(lineY) {
+      if (imgFondo.complete && imgFondo.naturalWidth > 0) {
+        // Si existe tu imagen de fondo original, se desplaza con la cámara
+        const patternOffset = -((cameraUnit * 40) % width);
+        ctx.drawImage(imgFondo, patternOffset, 0, width, height);
+        ctx.drawImage(imgFondo, patternOffset + width, 0, width, height);
+        if (patternOffset > 0) {
+          ctx.drawImage(imgFondo, patternOffset - width, 0, width, height);
+        }
+        return;
+      }
+
+      const lakeTop = height * 0.17;
+      const grassTop = height * 0.45;
+
+      // Rocas y arbustos superiores
+      ctx.fillStyle = '#c8c1b5';
+      ctx.fillRect(0, 0, width, lakeTop);
+
+      // Siluetas de rocas suaves
+      for (let i = -2; i < Math.ceil(width / 160) + 2; i++) {
+        const rx = i * 160 - ((cameraUnit * 15) % 160);
+        ctx.fillStyle = i % 2 === 0 ? '#afa697' : '#d6cfc2';
+        ctx.beginPath();
+        ctx.moveTo(rx, lakeTop);
+        ctx.lineTo(rx + 40, lakeTop * 0.2);
+        ctx.lineTo(rx + 120, lakeTop * 0.35);
+        ctx.lineTo(rx + 160, lakeTop);
+        ctx.closePath();
+        ctx.fill();
+
+        if (i % 3 === 0) {
+          ctx.fillStyle = '#6d8b58';
+          ctx.beginPath();
+          ctx.arc(rx + 80, lakeTop * 0.65, 38, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Lago azul
+      const lakeGrad = ctx.createLinearGradient(0, lakeTop, 0, grassTop);
+      lakeGrad.addColorStop(0, '#5ba4cf');
+      lakeGrad.addColorStop(0.5, '#7ec8e3');
+      lakeGrad.addColorStop(1, '#4f9dc4');
+      ctx.fillStyle = lakeGrad;
+      ctx.fillRect(0, lakeTop, width, grassTop - lakeTop);
+
+      // Ondas de agua
+      ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+      ctx.lineWidth = 4;
+      for (let r = 0; r < 3; r++) {
+        const wy = lakeTop + 35 + r * 42;
+        const offset = ((cameraUnit * 28) + r * 90) % 240;
+        for (let x = -240; x < width + 240; x += 240) {
+          ctx.beginPath();
+          ctx.ellipse(x - offset, wy, 75, 10, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+
+      // Pasto verde
+      const grassGrad = ctx.createLinearGradient(0, grassTop, 0, height);
+      grassGrad.addColorStop(0, '#a3d957');
+      grassGrad.addColorStop(0.5, '#96cb4b');
+      grassGrad.addColorStop(1, '#85b83e');
+      ctx.fillStyle = grassGrad;
+      ctx.fillRect(0, grassTop, width, height - grassTop);
+
+      // Cuadrícula tenue tipo plano cartesiano
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.08)';
+      ctx.lineWidth = 1;
+      const startTick = Math.floor(cameraUnit - width / unitPx) - 1;
+      const endTick = Math.ceil(cameraUnit + width / unitPx) + 1;
+
+      for (let u = startTick; u <= endTick; u++) {
+        const sx = worldToScreenX(u);
+        ctx.beginPath();
+        ctx.moveTo(sx, 0);
+        ctx.lineTo(sx, height);
+        ctx.stroke();
+      }
+      for (let y = lineY % 55; y < height; y += 55) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(width, y);
+        ctx.stroke();
+      }
+    }
+
+    function drawNumberLine(lineY) {
+      // Línea roja principal
+      ctx.strokeStyle = '#dc2626';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(0, lineY);
+      ctx.lineTo(width, lineY);
+      ctx.stroke();
+
+      const startTick = Math.floor(cameraUnit - width / unitPx) - 1;
+      const endTick = Math.ceil(cameraUnit + width / unitPx) + 1;
+
+      ctx.font = '700 15px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'center';
+
+      for (let u = startTick; u <= endTick; u++) {
+        const sx = worldToScreenX(u);
+
+        // Etiqueta pequeña arriba de la línea roja
+        ctx.fillStyle = '#111827';
+        ctx.fillText(u.toString(), sx, lineY - 14);
+
+        // Punto naranja/rojo sobre la línea
+        ctx.fillStyle = '#f59e0b';
+        ctx.strokeStyle = '#7f1d1d';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(sx, lineY, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
+
+    function drawArc(fromU, toU, progress, lineY) {
+      const x1 = worldToScreenX(fromU);
+      const x2 = worldToScreenX(toU);
+      const midX = (x1 + x2) / 2;
+      const arcHeight = Math.min(unitPx * 1.18, 130);
+      const peakY = lineY - 26 - arcHeight;
+
+      ctx.save();
+      ctx.strokeStyle = '#9333ea';
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([7, 6]);
+      ctx.beginPath();
+
+      const steps = 28;
+      const maxStep = Math.floor(steps * progress);
+      for (let i = 0; i <= maxStep; i++) {
+        const t = i / steps;
+        const px = x1 + (x2 - x1) * t;
+        const py = (lineY - 26) - Math.sin(t * Math.PI) * arcHeight;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawVisitedNumbers(lineY) {
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+
+      visitedNodes.forEach((node) => {
+        const sx = worldToScreenX(node.worldX);
+        if (sx < -60 || sx > width + 60) return;
+
+        const color = jumpColors[Math.abs(node.jumpNumber) % jumpColors.length];
+        ctx.save();
+        ctx.translate(sx, lineY + 12);
+        // Leve inclinación divertida para imitar el estilo de la imagen
+        const tilt = (Math.abs(node.jumpNumber) % 2 === 0 ? -1 : 1) * 0.08;
+        ctx.rotate(tilt);
+
+        ctx.font = '700 44px "Fredoka", sans-serif';
+        ctx.fillStyle = color;
+        ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+        ctx.lineWidth = 2;
+        ctx.fillText(node.jumpNumber.toString(), 0, 0);
+        ctx.restore();
+      });
+
+      ctx.restore();
+    }
+
+    function drawRabbit(worldX, offsetY, lineY) {
+      const sx = worldToScreenX(worldX);
+      const sy = lineY - 22 - offsetY;
+
+      ctx.save();
+      ctx.translate(sx, sy);
+
+      // Sombra en el pasto (se encoge al saltar más alto)
+      const shadowScale = Math.max(0.45, 1 - offsetY / 180);
+      ctx.fillStyle = 'rgba(0,0,0,0.18)';
+      ctx.beginPath();
+      ctx.ellipse(0, offsetY + 10, 22 * shadowScale, 6 * shadowScale, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (imgConejo.complete && imgConejo.naturalWidth > 0) {
+        // Dibuja tu imagen original del conejo si existe conejo.png
+        const rW = 68;
+        const rH = 88;
+        ctx.drawImage(imgConejo, -rW / 2, -rH + 14, rW, rH);
+        ctx.restore();
+        return;
+      }
+
+      // Orejas
+      ctx.fillStyle = '#c49a7c';
+      ctx.strokeStyle = '#3f2c20';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(-9, -46, 7, 22, -0.1, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(9, -46, 7, 22, 0.1, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+
+      // Interior rosa de orejas
+      ctx.fillStyle = '#f2b8b5';
+      ctx.beginPath();
+      ctx.ellipse(-9, -46, 3.5, 14, -0.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(9, -46, 3.5, 14, 0.1, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Cuerpo
+      ctx.fillStyle = '#c49a7c';
+      ctx.beginPath();
+      ctx.ellipse(0, -6, 18, 22, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+
+      // Pancita crema
+      ctx.fillStyle = '#f5ebe0';
+      ctx.beginPath();
+      ctx.ellipse(0, -3, 11, 14, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Patas
+      ctx.fillStyle = '#b08465';
+      ctx.beginPath();
+      ctx.ellipse(-15, 10, 11, 6, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(15, 10, 11, 6, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+
+      // Moño rojo pequeño
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath();
+      ctx.arc(0, -14, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Cabeza
+      ctx.fillStyle = '#c49a7c';
+      ctx.beginPath();
+      ctx.arc(0, -28, 16, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+
+      // Ojos
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(-5.5, -31, 4.5, 0, Math.PI * 2);
+      ctx.arc(5.5, -31, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#111827';
+      ctx.beginPath();
+      ctx.arc(-4.5, -31, 2, 0, Math.PI * 2);
+      ctx.arc(4.5, -31, 2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Nariz y diente
+      ctx.fillStyle = '#f28482';
+      ctx.beginPath();
+      ctx.arc(0, -25, 3, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(-3, -21, 6, 5);
+      ctx.strokeRect(-3, -21, 6, 5);
+
+      ctx.restore();
+    }
+
+    function draw() {
+      const lineY = getNumberLineY();
+      drawBackground(lineY);
+      drawNumberLine(lineY);
+
+      // Arcos completados
+      completedArcs.forEach((arc) => drawArc(arc.from, arc.to, 1, lineY));
+
+      // Arco en progreso
+      let rabbitOffsetY = 0;
+      if (isJumping) {
+        const fromUnit = startVal + jumpStepIndex * jumpDirection;
+        const toUnit = fromUnit + jumpDirection;
+        drawArc(fromUnit, toUnit, jumpProgress, lineY);
+        const arcHeight = Math.min(unitPx * 1.18, 130);
+        rabbitOffsetY = Math.sin(jumpProgress * Math.PI) * arcHeight;
+      }
+
+      drawVisitedNumbers(lineY);
+      drawRabbit(currentUnit, rabbitOffsetY, lineY);
+    }
+
+    goBtn.addEventListener('click', startJumping);
+    resetBtn.addEventListener('click', () => resetSimulation(true));
+    startInput.addEventListener('change', () => resetSimulation(false));
+    endInput.addEventListener('change', () => resetSimulation(false));
+
+    // Inicializar en cero
+    resize();
+    resetSimulation(true);
+  </script>
+</body>
+</html>
