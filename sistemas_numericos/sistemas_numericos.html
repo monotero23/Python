@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistemas de Numeración Antiguos — PPI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    @font-face {
+      font-family: 'TAN Pearl';
+      src: local('TAN Pearl'), local('TAN-Pearl'), local('TANPearl'),
+           url('./fonts/TAN-Pearl.woff2') format('woff2'),
+           url('./fonts/TAN-Pearl.ttf') format('truetype');
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --bg-parchment: #f3e5d4;
+      --bg-parchment-deep: #e6d2ba;
+      --panel-cream: rgba(250, 242, 230, 0.92);
+      --panel-card: rgba(235, 220, 200, 0.86);
+      --panel-dark-accent: #c7b299;
+      --border-bronze: #8a755f;
+      --border-soft: rgba(122, 102, 82, 0.48);
+      --text-ink: #241e18;
+      --text-soft: #43392f;
+      --accent-bronze: #6b5643;
+      --accent-gold: #b89456;
+      --accent-olive: #6f7a5e;
+      --accent-terracotta: #9c6652;
+      --accent-slate: #5c6b73;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-parchment);
+      color: var(--text-ink);
+      font-family: 'Raleway', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .tab-btn, .big-symbol {
+      font-family: 'TAN Pearl', 'Cinzel', 'Cormorant Garamond', Georgia, serif;
+    }
+
+    /* Fondo fijo inspirado en las imágenes de referencia (mármol pergamino + filigrana romana) */
+    .bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px 96px;
+    }
+
+    header.hero {
+      background: var(--panel-cream);
+      border: 2px solid var(--border-bronze);
+      border-radius: 14px;
+      padding: 24px 28px;
+      backdrop-filter: blur(4px);
+      box-shadow: 6px 6px 0 rgba(122, 102, 82, 0.35), 0 14px 30px rgba(45, 34, 23, 0.14);
+      margin-bottom: 20px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.85rem, 3.8vw, 2.7rem);
+      letter-spacing: 1px;
+      color: var(--text-ink);
+      text-transform: uppercase;
+    }
+
+    .hero p {
+      margin: 0;
+      font-size: 1.06rem;
+      line-height: 1.6;
+      color: var(--text-soft);
+    }
+
+    /* Navegación PPI */
+    nav.ppi-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(140px, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .tab-btn {
+      font-size: 1.02rem;
+      letter-spacing: 0.6px;
+      padding: 13px 16px;
+      border-radius: 10px;
+      border: 2px solid var(--border-bronze);
+      background: var(--panel-card);
+      color: var(--text-ink);
+      cursor: pointer;
+      box-shadow: 3px 3px 0 rgba(122, 102, 82, 0.3);
+      transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      transform: translateY(-2px);
+      background: #dfd0bc;
+    }
+
+    .tab-btn.active {
+      background: var(--accent-bronze);
+      color: #fbf4ea;
+      border-color: var(--text-ink);
+      box-shadow: 3px 3px 0 var(--text-ink);
+    }
+
+    /* Secciones PPI */
+    .ppi-section {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .ppi-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--panel-cream);
+      border: 2px solid var(--border-bronze);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 18px;
+      backdrop-filter: blur(4px);
+      box-shadow: 6px 6px 0 rgba(122, 102, 82, 0.3), 0 10px 24px rgba(45, 34, 23, 0.12);
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.48rem;
+      color: var(--text-ink);
+      border-bottom: 1.5px solid var(--border-soft);
+      padding-bottom: 8px;
+    }
+
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 1.16rem;
+      color: var(--text-ink);
+    }
+
+    .long-text,
+    .long-text p,
+    .long-text li,
+    .long-text label {
+      font-family: 'Raleway', sans-serif;
+      color: var(--text-ink);
+      font-size: 1.04rem;
+      line-height: 1.65;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+    }
+
+    .culture-box {
+      background: var(--panel-card);
+      border: 1.5px solid var(--border-bronze);
+      border-radius: 10px;
+      padding: 18px;
+      color: var(--text-ink);
+      box-shadow: 3px 3px 0 rgba(122, 102, 82, 0.25);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-family: 'Raleway', sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+      color: #fbf4ea;
+      background: var(--accent-olive);
+    }
+
+    .badge.peach { background: var(--accent-terracotta); }
+    .badge.lilac { background: var(--accent-bronze); }
+    .badge.pink { background: var(--accent-slate); }
+
+    /* Controles de Experiencia */
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    input[type="number"],
+    input[type="text"],
+    select,
+    textarea {
+      font-family: 'Raleway', sans-serif;
+      font-size: 1.02rem;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-bronze);
+      background: #fdf8f1;
+      color: var(--text-ink);
+      outline: none;
+    }
+
+    input[type="number"] {
+      width: 140px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      min-width: 180px;
+      accent-color: var(--accent-bronze);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    button.action-btn {
+      font-family: 'Raleway', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 11px 18px;
+      border-radius: 10px;
+      border: 1.5px solid var(--text-ink);
+      cursor: pointer;
+      background: var(--accent-bronze);
+      color: #fbf4ea;
+      box-shadow: 2px 2px 0 var(--text-ink);
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    button.action-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+    }
+
+    button.secondary-btn {
+      font-family: 'Raleway', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 11px 18px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-bronze);
+      background: #fdf8f1;
+      color: var(--text-ink);
+      cursor: pointer;
+    }
+
+    .system-output {
+      background: #efe3d2;
+      border: 1.5px solid var(--border-bronze);
+      border-radius: 10px;
+      padding: 16px;
+      min-height: 150px;
+      color: var(--text-ink);
+    }
+
+    .big-symbol {
+      font-size: 1.95rem;
+      color: var(--accent-bronze);
+      margin: 6px 0 10px;
+      word-break: break-word;
+    }
+
+    .maya-levels {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .maya-level {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(107, 86, 67, 0.12);
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-family: 'Raleway', sans-serif;
+      font-size: 0.98rem;
+      color: var(--text-ink);
+    }
+
+    .maya-glyph {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      min-width: 78px;
+    }
+
+    .maya-dots {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .maya-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent-terracotta);
+    }
+
+    .maya-bar {
+      width: 64px;
+      height: 8px;
+      border-radius: 4px;
+      background: var(--accent-bronze);
+    }
+
+    .maya-shell {
+      font-size: 1.35rem;
+      line-height: 1;
+      color: var(--accent-bronze);
+    }
+
+    .action-zone,
+    .action-zone * {
+      color: var(--text-ink);
+    }
+
+    .challenge-preview {
+      background: #f9f1e6;
+      border: 2px dashed var(--border-bronze);
+      border-radius: 12px;
+      padding: 20px;
+      margin-top: 14px;
+      font-family: 'Raleway', sans-serif;
+      font-size: 1.08rem;
+      line-height: 1.65;
+      white-space: pre-line;
+      color: var(--text-ink);
+    }
+
+    .feedback-msg {
+      margin-top: 10px;
+      color: var(--accent-olive);
+      font-family: 'Raleway', sans-serif;
+      font-weight: 600;
+      font-size: 0.98rem;
+      min-height: 24px;
+    }
+
+    @media (max-width: 760px) {
+      nav.ppi-tabs {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Fondo recreado desde las imágenes de referencia (mármol pergamino + filigrana romana) -->
+  <svg class="bg-canvas" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <radialGradient id="marbleGlow" cx="50%" cy="45%" r="68%">
+        <stop offset="0%" stop-color="#faf0e2" />
+        <stop offset="55%" stop-color="#f1e1cd" />
+        <stop offset="100%" stop-color="#e3ceb4" />
+      </radialGradient>
+      <pattern id="veins" width="400" height="400" patternUnits="userSpaceOnUse">
+        <path d="M 0 80 Q 120 40 210 115 T 400 95" fill="none" stroke="#d4b898" stroke-opacity="0.32" stroke-width="2.2" />
+        <path d="M 40 260 Q 160 210 260 290 T 400 250" fill="none" stroke="#c8a885" stroke-opacity="0.25" stroke-width="1.8" />
+        <path d="M 120 0 Q 95 160 185 280 T 140 400" fill="none" stroke="#dcc3a6" stroke-opacity="0.28" stroke-width="2" />
+      </pattern>
+    </defs>
+    <rect width="1600" height="900" fill="url(#marbleGlow)" />
+    <rect width="1600" height="900" fill="url(#veins)" />
+
+    <!-- Filigrana superior izquierda -->
+    <g stroke="#2a221b" stroke-width="2.2" fill="none" opacity="0.72">
+      <path d="M 28 165 L 28 46 Q 28 28 46 28 L 280 28" />
+      <path d="M 38 140 L 38 54 Q 38 38 54 38 L 250 38" stroke-width="1.2" />
+      <circle cx="58" cy="58" r="14" />
+      <path d="M 58 44 C 78 24, 108 36, 98 62 C 90 80, 66 76, 72 58" />
+      <path d="M 44 58 C 24 78, 36 108, 62 98 C 80 90, 76 66, 58 72" />
+    </g>
+
+    <!-- Filigrana inferior derecha -->
+    <g stroke="#2a221b" stroke-width="2.2" fill="none" opacity="0.72">
+      <path d="M 1572 735 L 1572 854 Q 1572 872 1554 872 L 1320 872" />
+      <path d="M 1562 760 L 1562 846 Q 1562 862 1546 862 L 1350 862" stroke-width="1.2" />
+      <circle cx="1542" cy="842" r="14" />
+      <path d="M 1542 856 C 1522 876, 1492 864, 1502 838 C 1510 820, 1534 824, 1528 842" />
+      <path d="M 1556 842 C 1576 822, 1564 792, 1538 802 C 1520 810, 1524 834, 1542 828" />
+    </g>
+  </svg>
+
+  <div class="app-shell">
+    <header class="hero">
+      <h1>Reto matemático antiguo.</h1>
+      <p class="long-text">
+        Explora los sistemas de numeración <strong>romano</strong>, <strong>babilónico</strong> y <strong>maya</strong>,
+        y resuelve operaciones básicas con números enteros en distintos registros simbólicos bajo el Paradigma Pedagógico Ignaciano (PPI).
+      </p>
+    </header>
+
+    <nav class="ppi-tabs" role="tablist" aria-label="Momentos del PPI">
+      <button class="tab-btn active" data-tab="contexto" role="tab" aria-selected="true">1. Contexto</button>
+      <button class="tab-btn" data-tab="experiencia" role="tab" aria-selected="false">2. Experiencia</button>
+      <button class="tab-btn" data-tab="reflexion" role="tab" aria-selected="false">3. Reflexión</button>
+      <button class="tab-btn" data-tab="accion" role="tab" aria-selected="false">4. Acción</button>
+    </nav>
+
+    <!-- 1. CONTEXTO -->
+    <section id="contexto" class="ppi-section active" role="tabpanel">
+      <div class="card long-text">
+        <h2>Contexto: ¿Por qué nacieron distintos sistemas numéricos?</h2>
+        <p>
+          Antes de contar con una notación global compartida, las civilizaciones desarrollaron símbolos para administrar cosechas,
+          impuestos, calendarios astronómicos, comercio y arquitectura. Cada registro refleja una forma distinta de agrupar y comunicar
+          cantidades: algunos son aditivos o sustractivos, y otros son posicionales con bases diferentes a diez.
+        </p>
+        <div class="grid-3">
+          <div class="culture-box">
+            <span class="badge peach">Roma</span>
+            <h3>Sistema Romano</h3>
+            <p>
+              Combina letras (I, V, X, L, C, D, M) con reglas aditivas y sustractivas. Fue muy útil para inscripciones y registros
+              administrativos, aunque poco práctico para cálculos escritos rápidos con números grandes.
+            </p>
+          </div>
+          <div class="culture-box">
+            <span class="badge lilac">Mesopotamia</span>
+            <h3>Sistema Babilónico</h3>
+            <p>
+              Empleó escritura cuneiforme en tablillas de arcilla con una estructura sexagesimal (base 60) y agrupaciones internas de 10.
+              Su legado sigue vivo al medir horas, minutos y ángulos.
+            </p>
+          </div>
+          <div class="culture-box">
+            <span class="badge">Mesoamérica</span>
+            <h3>Sistema Maya</h3>
+            <p>
+              Organizado en niveles verticales (base 20, con ajuste en el tercer nivel para el cómputo calendárico) mediante puntos,
+              barras y el caracol para representar el cero posicional.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. EXPERIENCIA -->
+    <section id="experiencia" class="ppi-section" role="tabpanel">
+      <div class="card long-text">
+        <h2>Experiencia: Laboratorio manipulable de registros</h2>
+        <p>
+          Ajusta el número entero (0 a 399) para observar cómo se construye simultáneamente en cada sistema.
+        </p>
+        <div class="controls-row">
+          <label for="numInput">Número:</label>
+          <input type="number" id="numInput" min="0" max="399" value="0" />
+          <input type="range" id="numRange" min="0" max="399" value="0" />
+          <button class="action-btn" id="randomBtn" type="button">Aleatorio</button>
+        </div>
+
+        <div class="grid-3">
+          <div class="system-output">
+            <h3>Romano</h3>
+            <div class="big-symbol" id="romanOut">N/A (sin 0)</div>
+            <p id="romanBreakdown"></p>
+          </div>
+
+          <div class="system-output">
+            <h3>Babilónico (Base 60)</h3>
+            <div class="big-symbol" id="babOut"></div>
+            <p id="babBreakdown"></p>
+          </div>
+
+          <div class="system-output">
+            <h3>Maya (Niveles Base 20)</h3>
+            <div id="mayaOut" class="maya-levels"></div>
+            <p id="mayaBreakdown"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card long-text">
+        <h2>Operaciones básicas con números enteros</h2>
+        <p>
+          Calcula sumas o restas entre dos enteros y contrasta el resultado en decimal, romano y maya.
+        </p>
+        <div class="controls-row">
+          <input type="number" id="opA" value="84" />
+          <select id="opSign" aria-label="Operación">
+            <option value="+">+</option>
+            <option value="-">−</option>
+          </select>
+          <input type="number" id="opB" value="41" />
+          <button class="action-btn" id="calcBtn" type="button">Calcular</button>
+        </div>
+        <div class="system-output" id="opResult"></div>
+      </div>
+    </section>
+
+    <!-- 3. REFLEXIÓN -->
+    <section id="reflexion" class="ppi-section" role="tabpanel">
+      <div class="card long-text">
+        <h2>Reflexión: Mirada crítica sobre los símbolos</h2>
+        <p>
+          Responde estas preguntas para conectar la estructura matemática de cada sistema con su utilidad comunicativa:
+        </p>
+        <div class="grid-2">
+          <div class="culture-box">
+            <label for="ref1">1. ¿Qué ventaja ofrece el valor posicional frente a un sistema puramente aditivo al operar enteros?</label>
+            <textarea id="ref1" placeholder="Escribe tu análisis aquí..."></textarea>
+          </div>
+          <div class="culture-box">
+            <label for="ref2">2. ¿Por qué el cero maya transforma la lectura de los niveles verticales?</label>
+            <textarea id="ref2" placeholder="Escribe tu análisis aquí..."></textarea>
+          </div>
+          <div class="culture-box">
+            <label for="ref3">3. ¿En qué situaciones cotidianas actuales reconoces rastros de la base 60 o del sistema romano?</label>
+            <textarea id="ref3" placeholder="Escribe tu análisis aquí..."></textarea>
+          </div>
+          <div class="culture-box">
+            <label for="ref4">4. ¿Qué error de registro cometiste o anticipas al restar números enteros en estos sistemas?</label>
+            <textarea id="ref4" placeholder="Escribe tu análisis aquí..."></textarea>
+          </div>
+        </div>
+        <div class="controls-row" style="margin-top: 14px;">
+          <button class="action-btn" id="saveRefBtn" type="button">Guardar reflexión local</button>
+          <span class="feedback-msg" id="refStatus"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ACCIÓN -->
+    <section id="accion" class="ppi-section action-zone" role="tabpanel">
+      <div class="card">
+        <h2>Acción: Desafío comunitario</h2>
+        <p>
+          Diseña un reto matemático breve para compartir con tus compañeros, tu familia o tu comunidad y fomentar el intercambio
+          de saberes sobre los registros numéricos.
+        </p>
+        <div class="grid-2">
+          <div class="culture-box">
+            <label for="communityGroup">Comunidad o destinatario</label>
+            <input type="text" id="communityGroup" value="Ignacio Pérez" style="width: 100%; margin-top: 6px;" />
+          </div>
+          <div class="culture-box">
+            <label for="challengeNum">Número base del reto (0–399)</label>
+            <input type="number" id="challengeNum" min="0" max="399" value="23" style="width: 100%; margin-top: 6px;" />
+          </div>
+        </div>
+        <div class="culture-box" style="margin-top: 14px;">
+          <label for="challengeNote">Pregunta o contexto comunitario</label>
+          <textarea id="challengeNote" style="margin-top: 6px;">Si a este número le sumamos 19 en nuestro sistema decimal, ¿cómo se vería el resultado en romano y en maya?</textarea>
+        </div>
+        <div class="controls-row" style="margin-top: 14px;">
+          <button class="action-btn" id="buildChallengeBtn" type="button">Generar tarjeta</button>
+          <button class="secondary-btn" id="copyChallengeBtn" type="button">Copiar desafío</button>
+          <span class="feedback-msg" id="copyStatus"></span>
+        </div>
+        <div class="challenge-preview" id="challengePreview"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Pestañas PPI
+    const tabs = document.querySelectorAll('.tab-btn');
+    const sections = document.querySelectorAll('.ppi-section');
+
+    tabs.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        tabs.forEach((b) => {
+          b.classList.toggle('active', b === btn);
+          b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
+        });
+        sections.forEach((sec) => {
+          sec.classList.toggle('active', sec.id === target);
+        });
+      });
+    });
+
+    // Conversor Romano
+    function toRoman(num) {
+      const map = [
+        [1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'],
+        [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'],
+        [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']
+      ];
+      let n = Math.max(0, Math.min(399, Math.floor(num)));
+      if (n === 0) return 'N/A (sin 0)';
+      let out = '';
+      for (const [val, sym] of map) {
+        while (n >= val) {
+          out += sym;
+          n -= val;
+        }
+      }
+      return out;
+    }
+
+    // Conversor Babilónico (base 60 visual con cuñas y clavos)
+    function babDigitGlyph(d) {
+      if (d === 0) return '∅';
+      const tens = Math.floor(d / 10);
+      const ones = d % 10;
+      return `${'◄'.repeat(tens)}${'▼'.repeat(ones)}`;
+    }
+
+    function toBabylonian(num) {
+      const n = Math.max(0, Math.floor(num));
+      const parts = [];
+      let rem = n;
+      const base60 = [];
+      if (rem === 0) base60.push(0);
+      while (rem > 0) {
+        base60.unshift(rem % 60);
+        rem = Math.floor(rem / 60);
+      }
+      const glyphs = base60.map(babDigitGlyph).join('  |  ');
+      base60.forEach((val, idx) => {
+        const exp = base60.length - 1 - idx;
+        parts.push(`${val}×60^${exp}`);
+      });
+      return {
+        glyph: glyphs,
+        breakdown: `Descomposición: ${parts.join(' + ')} = ${n}`
+      };
+    }
+
+    // Conversor Maya (niveles base 20)
+    function toMayaLevels(num) {
+      const n = Math.max(0, Math.floor(num));
+      const levels = [];
+      let rem = n;
+      if (rem === 0) levels.push(0);
+      while (rem > 0) {
+        levels.push(rem % 20);
+        rem = Math.floor(rem / 20);
+      }
+      return levels.reverse();
+    }
+
+    function renderMaya(num) {
+      const container = document.getElementById('mayaOut');
+      const breakdown = document.getElementById('mayaBreakdown');
+      const levels = toMayaLevels(num);
+      container.innerHTML = '';
+
+      levels.forEach((val, idx) => {
+        const power = levels.length - 1 - idx;
+        const row = document.createElement('div');
+        row.className = 'maya-level';
+
+        const label = document.createElement('span');
+        label.textContent = `Nivel ${levels.length - idx} (×20^${power}): ${val}`;
+
+        const glyph = document.createElement('div');
+        glyph.className = 'maya-glyph';
+
+        if (val === 0) {
+          glyph.innerHTML = '<span class="maya-shell" title="Cero maya">✺</span>';
+        } else {
+          const bars = Math.floor(val / 5);
+          const dots = val % 5;
+          if (dots > 0) {
+            const dotsEl = document.createElement('div');
+            dotsEl.className = 'maya-dots';
+            for (let i = 0; i < dots; i++) {
+              const d = document.createElement('span');
+              d.className = 'maya-dot';
+              dotsEl.appendChild(d);
+            }
+            glyph.appendChild(dotsEl);
+          }
+          for (let b = 0; b < bars; b++) {
+            const barEl = document.createElement('div');
+            barEl.className = 'maya-bar';
+            glyph.appendChild(barEl);
+          }
+        }
+
+        row.appendChild(label);
+        row.appendChild(glyph);
+        container.appendChild(row);
+      });
+
+      const terms = levels.map((v, i) => `${v}×20^${levels.length - 1 - i}`);
+      breakdown.textContent = `Suma posicional: ${terms.join(' + ')} = ${num}`;
+    }
+
+    const numInput = document.getElementById('numInput');
+    const numRange = document.getElementById('numRange');
+
+    function updateLab(value) {
+      const parsed = parseInt(value, 10);
+      const n = Math.max(0, Math.min(399, Number.isNaN(parsed) ? 0 : parsed));
+      numInput.value = n;
+      numRange.value = n;
+
+      document.getElementById('romanOut').textContent = toRoman(n);
+      document.getElementById('romanBreakdown').textContent = `Valor entero: ${n} (rango válido del laboratorio: 0–399; romano estándar: 1–399)`;
+
+      const bab = toBabylonian(n);
+      document.getElementById('babOut').textContent = bab.glyph;
+      document.getElementById('babBreakdown').textContent = bab.breakdown;
+
+      renderMaya(n);
+    }
+
+    numInput.addEventListener('input', (e) => updateLab(e.target.value));
+    numRange.addEventListener('input', (e) => updateLab(e.target.value));
+    document.getElementById('randomBtn').addEventListener('click', () => {
+      const rnd = Math.floor(Math.random() * 400);
+      updateLab(rnd);
+    });
+
+    // Operaciones básicas con enteros
+    function calculateOps() {
+      const a = parseInt(document.getElementById('opA').value, 10) || 0;
+      const b = parseInt(document.getElementById('opB').value, 10) || 0;
+      const sign = document.getElementById('opSign').value;
+      const res = sign === '+' ? a + b : a - b;
+      const absRes = Math.abs(res);
+      const signPrefix = res < 0 ? '−' : '';
+
+      const romanText = absRes >= 1 && absRes <= 399
+        ? `${signPrefix}${toRoman(absRes)}`
+        : 'Fuera de rango romano estándar (0–399)';
+
+      const mayaLevels = toMayaLevels(absRes).join(' | ');
+
+      document.getElementById('opResult').innerHTML = `
+        <strong>Operación decimal:</strong> ${a} ${sign} ${b} = <strong>${res}</strong><br/>
+        <strong>Registro romano (magnitud):</strong> ${romanText}<br/>
+        <strong>Niveles mayas (magnitud, base 20):</strong> ${signPrefix}[ ${mayaLevels} ]
+      `;
+    }
+
+    document.getElementById('calcBtn').addEventListener('click', calculateOps);
+
+    // Reflexión: guardado local
+    const refIds = ['ref1', 'ref2', 'ref3', 'ref4'];
+    refIds.forEach((id) => {
+      const saved = localStorage.getItem(`ppi_${id}`);
+      if (saved) document.getElementById(id).value = saved;
+    });
+
+    document.getElementById('saveRefBtn').addEventListener('click', () => {
+      refIds.forEach((id) => {
+        localStorage.setItem(`ppi_${id}`, document.getElementById(id).value);
+      });
+      document.getElementById('refStatus').textContent = 'Reflexiones guardadas en este navegador.';
+    });
+
+    // Acción: tarjeta comunitaria
+    function buildChallenge() {
+      const group = document.getElementById('communityGroup').value.trim() || 'Comunidad';
+      const parsedChallenge = parseInt(document.getElementById('challengeNum').value, 10);
+      const num = Math.max(0, Math.min(399, Number.isNaN(parsedChallenge) ? 0 : parsedChallenge));
+      const note = document.getElementById('challengeNote').value.trim();
+      const roman = toRoman(num);
+      const maya = toMayaLevels(num).join(' - ');
+      const bab = toBabylonian(num).glyph;
+
+      const text = [
+        `Para: ${group}`,
+        `Número clave: ${num}`,
+        `Romano: ${roman}  |  Babilónico: ${bab}  |  Niveles mayas: [${maya}]`,
+        `Reto: ${note}`
+      ].join('\n');
+
+      document.getElementById('challengePreview').textContent = text;
+      return text;
+    }
+
+    document.getElementById('buildChallengeBtn').addEventListener('click', buildChallenge);
+    document.getElementById('copyChallengeBtn').addEventListener('click', () => {
+      const text = buildChallenge();
+      const status = document.getElementById('copyStatus');
+      const textArea = document.createElement('textarea');
+      textArea.value = text;
+      document.body.appendChild(textArea);
+      textArea.select();
+      try {
+        document.execCommand('copy');
+        status.textContent = '¡Desafío copiado al portapapeles!';
+      } catch {
+        status.textContent = 'Selecciona el texto de la tarjeta para copiarlo manualmente.';
+      }
+      document.body.removeChild(textArea);
+    });
+
+    // Inicialización
+    window.onload = function () {
+      updateLab(0);
+      calculateOps();
+      buildChallenge();
+    };
+  </script>
+</body>
+</html>

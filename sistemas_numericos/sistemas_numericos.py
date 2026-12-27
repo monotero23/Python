@@ -1,0 +1,17 @@
+from pathlib import Path
+import streamlit as st
+import streamlit.components.v1 as components
+
+st.set_page_config(
+    page_title="Sistemas de Numeración Antiguos — PPI",
+    layout="wide",
+)
+
+html_path = Path(__file__).parent / "sistemas_numericos.html"
+
+if not html_path.exists():
+    st.error("No se encontró el archivo sistemas_numericos.html en la carpeta del proyecto.")
+    st.stop()
+
+html_code = html_path.read_text(encoding="utf-8")
+components.html(html_code, height=1380, scrolling=True)
