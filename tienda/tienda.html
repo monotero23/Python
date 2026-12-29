@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La Tienda de Luisa y Federico | Operaciones y Probabilidad</title>
+<style>
+  @font-face {
+    font-family: 'TT Firs Neue';
+    src: local('TT Firs Neue'), local('TTFirsNeue-Regular'), url('./fonts/TT-Firs-Neue-Regular.woff2') format('woff2');
+    font-weight: 400;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'TT Firs Neue';
+    src: local('TT Firs Neue Bold'), local('TTFirsNeue-Bold'), url('./fonts/TT-Firs-Neue-Bold.woff2') format('woff2');
+    font-weight: 700 800;
+    font-display: swap;
+  }
+
+  :root {
+    --yellow: #ffde59;
+    --ink: #1f1b38;
+    --indigo: #4c4696;
+    --teal: #39a8b8;
+    --pink: #f48fb1;
+    --orange: #ff9f43;
+    --cream: #fffdf5;
+    --ok: #1d8a4a;
+    --ok-bg: #e4f6ea;
+    --no: #c4372f;
+    --no-bg: #fdeae8;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 20px 14px 48px;
+    background-color: var(--yellow);
+    background-image:
+      radial-gradient(#fff5b8 2px, transparent 2px),
+      radial-gradient(#ffe885 2px, transparent 2px);
+    background-size: 40px 40px;
+    background-position: 0 0, 20px 20px;
+    color: var(--ink);
+    font-family: 'TT Firs Neue', 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
+    font-size: 18px;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+
+  main {
+    max-width: 980px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  header {
+    position: relative;
+    background: #ffffff;
+    border: 4px solid var(--ink);
+    border-radius: 36px;
+    padding: 36px 28px 30px;
+    text-align: center;
+    box-shadow: 8px 8px 0 var(--ink);
+    margin-bottom: 18px;
+    overflow: hidden;
+  }
+
+  .badge {
+    display: inline-block;
+    background: var(--indigo);
+    color: #fff;
+    font-weight: 700;
+    font-size: 15px;
+    padding: 6px 18px;
+    border-radius: 999px;
+    border: 3px solid var(--ink);
+    margin-bottom: 10px;
+  }
+
+  h1 {
+    font-size: clamp(32px, 6vw, 54px);
+    font-weight: 800;
+    margin: 4px 0 10px;
+    line-height: 1.08;
+    letter-spacing: -0.5px;
+  }
+
+  h2 {
+    font-size: clamp(24px, 4vw, 32px);
+    font-weight: 800;
+    margin: 0 0 12px;
+    color: var(--indigo);
+  }
+
+  h3 {
+    font-size: 21px;
+    font-weight: 800;
+    margin: 0 0 8px;
+    color: var(--ink);
+  }
+
+  .obj {
+    max-width: 760px;
+    margin: 12px auto 0;
+    background: #fff9db;
+    border: 3px solid var(--ink);
+    border-radius: 18px;
+    padding: 12px 16px;
+    font-size: 16px;
+    text-align: left;
+  }
+
+  .doodle {
+    position: absolute;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin: 16px 0 20px;
+  }
+
+  button {
+    font-family: 'TT Firs Neue', 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
+    font-weight: 700;
+    font-size: 17px;
+    border: 3px solid var(--ink);
+    border-radius: 16px;
+    padding: 10px 18px;
+    background: #fff;
+    color: var(--ink);
+    cursor: pointer;
+    box-shadow: 4px 4px 0 var(--ink);
+    transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease;
+  }
+
+  button:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 5px 5px 0 var(--ink);
+  }
+
+  button:active {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+
+  button.main, nav button[aria-selected="true"] {
+    background: var(--indigo);
+    color: #fff;
+  }
+
+  button.teal {
+    background: var(--teal);
+    color: #fff;
+  }
+
+  button.orange {
+    background: var(--orange);
+    color: var(--ink);
+  }
+
+  section {
+    background: #ffffff;
+    border: 4px solid var(--ink);
+    border-radius: 34px;
+    padding: 28px 24px;
+    box-shadow: 8px 8px 0 var(--ink);
+    margin-bottom: 22px;
+  }
+
+  .card {
+    background: var(--cream);
+    border: 3px solid var(--ink);
+    border-radius: 22px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+  }
+
+  .card-highlight {
+    background: #f0f9fb;
+    border-color: var(--ink);
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+  }
+
+  input, select, textarea {
+    font-family: 'TT Firs Neue', 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
+    font-size: 17px;
+    border: 3px solid var(--ink);
+    border-radius: 12px;
+    padding: 8px 12px;
+    background: #fff;
+    color: var(--ink);
+    max-width: 100%;
+  }
+
+  input[type="number"] { width: 120px; }
+  textarea { width: 100%; }
+
+  .ok { border-color: var(--ok) !important; background: var(--ok-bg) !important; }
+  .no { border-color: var(--no) !important; background: var(--no-bg) !important; }
+
+  .msg {
+    font-weight: 700;
+    min-height: 1.4em;
+    margin-top: 8px;
+  }
+
+  .emo-btn {
+    background: #fff;
+    border-radius: 14px;
+    padding: 8px 14px;
+    font-size: 16px;
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+
+  .emo-btn.active {
+    background: var(--yellow);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0;
+  }
+
+  th, td {
+    border: 3px solid var(--ink);
+    padding: 10px 8px;
+    text-align: center;
+    background: #fff;
+  }
+
+  th {
+    background: #ffe885;
+    font-weight: 800;
+  }
+
+  .match-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .match-item {
+    background: #e6eefc;
+    border: 3px solid var(--ink);
+    border-radius: 14px;
+    padding: 10px 14px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+
+  .match-item.right {
+    background: #e7f3dc;
+  }
+
+  .match-item.selected {
+    background: var(--yellow);
+    outline: 3px solid var(--indigo);
+  }
+
+  .match-item.matched {
+    background: var(--ok-bg);
+    border-color: var(--ok);
+    color: var(--ok);
+    cursor: default;
+  }
+
+  .basket {
+    background: #fff;
+    border: 3px solid var(--ink);
+    border-radius: 20px;
+    padding: 14px;
+    text-align: center;
+  }
+
+  .fruit-list {
+    font-size: 28px;
+    letter-spacing: 2px;
+    margin: 8px 0;
+  }
+
+  .bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 8px 0;
+  }
+
+  .bar-label {
+    width: 105px;
+    font-weight: 700;
+    text-align: right;
+  }
+
+  .bar-track {
+    flex: 1;
+    background: #f2f2f2;
+    border: 3px solid var(--ink);
+    border-radius: 999px;
+    height: 26px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+  }
+
+  @media (max-width: 640px) {
+    header, section { padding: 22px 16px; border-radius: 26px; }
+    .doodle { display: none; }
+    .bar-label { width: 85px; font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <svg class="doodle" style="width:95px;left:18px;top:18px;" viewBox="0 0 120 100" aria-hidden="true">
+      <g fill="none" stroke="#1f1b38" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 48 L72 20 L86 72 L30 62 Z" fill="#39a8b8"/>
+        <ellipse cx="79" cy="46" rx="10" ry="26" fill="#ffde59"/>
+        <path d="M36 63 L40 86 L54 84 L48 64" fill="#4c4696"/>
+      </g>
+    </svg>
+    <svg class="doodle" style="width:92px;right:20px;top:16px;" viewBox="0 0 110 100" aria-hidden="true">
+      <g fill="none" stroke="#1f1b38" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="18,34 56,14 94,34 56,54" fill="#f48fb1"/>
+        <polygon points="18,34 56,54 56,88 18,68" fill="#4c4696"/>
+        <polygon points="56,54 94,34 94,68 56,88" fill="#ff9f43"/>
+      </g>
+    </svg>
+    <span class="badge">Matemáticas · Enfoque PPI</span>
+    <h1>🛒 La Tienda de Luisa y Federico</h1>
+    <div style="font-weight:700;color:#4c4696;">Operaciones combinadas, propiedades y probabilidad</div>
+    <div class="obj">
+      <b>Propósito:</b> Soluciona situaciones que involucran operaciones combinadas y nociones de probabilidad para desarrollar estrategias de pensamiento matemático frente a situaciones cotidianas, reconociendo sus emociones y actuando con confianza ante los retos y dificultades.
+    </div>
+  </header>
+
+  <nav id="nav" role="tablist">
+    <button data-t="c" role="tab" aria-selected="true">1. Contexto</button>
+    <button data-t="e" role="tab">2. Experiencia</button>
+    <button data-t="r" role="tab">3. Reflexión</button>
+    <button data-t="a" role="tab">4. Acción</button>
+  </nav>
+
+  <!-- 1. CONTEXTO -->
+  <section id="c">
+    <h2>1. Contexto: Un día en la tienda y la cocina</h2>
+    <p>Antes de empezar, reconozcamos cómo nos sentimos frente a los retos matemáticos de hoy. ¡Tener dudas es parte de aprender con confianza!</p>
+
+    <div class="card card-highlight">
+      <h3>Check-in emocional</h3>
+      <p>¿Cómo te sientes hoy antes de resolver los retos de Luisa, Federico y la tienda?</p>
+      <div class="row" id="emoRow">
+        <button type="button" class="emo-btn" data-e="emocionado">🤩 Emocionado/a</button>
+        <button type="button" class="emo-btn" data-e="tranquilo">😊 Tranquilo/a</button>
+        <button type="button" class="emo-btn" data-e="curioso">🤔 Curioso/a</button>
+        <button type="button" class="emo-btn" data-e="nervioso">😅 Un poco nervioso/a</button>
+      </div>
+      <div class="msg" id="emoMsg"></div>
+    </div>
+
+    <div class="card">
+      <h3>Las 3 situaciones del día (¡Resuelve antes de avanzar!)</h3>
+      <p>Lee cada situación con calma. Si deseas, haz un dibujo en tu cuaderno para visualizarla, escribe aquí tu respuesta y guárdala. Luego, al pasar a <b>2. Experiencia</b>, podrás reconocer y comprobar las respuestas correctas.</p>
+
+      <div class="grid-3">
+        <div class="card" style="background:#fff;margin-bottom:0;">
+          <h3>🍳 Situación 1: Luisa</h3>
+          <p>Luisa prepara <b>4 platos</b>, cada plato contiene <b>2 arepas</b> y cada arepa contiene <b>3 huevos de codorniz</b>. ¿Cuántos huevos de codorniz necesita Luisa en su preparación?</p>
+          <input type="number" id="ctx1" placeholder="Tu respuesta">
+        </div>
+
+        <div class="card" style="background:#fff;margin-bottom:0;">
+          <h3>🃏 Situación 2: Federico y Juan</h3>
+          <p>Federico tiene <b>9 sobres</b> con <b>7 láminas</b> en cada uno; su hermano Juan tiene <b>7 sobres</b> con <b>9 láminas</b> cada uno. ¿Cuántas láminas en total tiene cada uno?</p>
+          <input type="number" id="ctx2" placeholder="Tu respuesta">
+        </div>
+
+        <div class="card" style="background:#fff;margin-bottom:0;">
+          <h3>📦 Situación 3: La tienda</h3>
+          <p>A la tienda llegaron <b>2 cajas</b> que contienen <b>6 bolsas</b> cada una. Si en cada bolsa vienen <b>8 paquetes de papas</b>, ¿cuántos paquetes de papas llegaron a la tienda?</p>
+          <input type="number" id="ctx3" placeholder="Tu respuesta">
+        </div>
+      </div>
+
+      <p class="row" style="margin-top:14px;">
+        <button type="button" class="main" id="saveCtx">Guardar mis respuestas</button>
+        <button type="button" class="teal" id="goExp">Ir a 2. Experiencia →</button>
+      </p>
+      <div class="msg" id="ctxMsg"></div>
+    </div>
+  </section>
+
+  <!-- 2. EXPERIENCIA -->
+  <section id="e" hidden>
+    <h2>2. Experiencia: Comprobamos y exploramos datos</h2>
+
+    <div class="card card-highlight">
+      <h3>A. Reconoce tus respuestas del Contexto y descubre las propiedades</h3>
+      <p>Ahora revisemos cómo te fue en las tres situaciones iniciales y qué propiedad de la multiplicación usaste en cada una.</p>
+      <div id="verifyCtx"></div>
+      <p><button type="button" class="main" id="btnVerifyCtx">Comprobar mis respuestas del Contexto</button></p>
+      <div class="msg" id="verifyCtxMsg"></div>
+    </div>
+
+    <div class="card">
+      <h3>B. Equivalencias numéricas (Une las parejas)</h3>
+      <p>Haz clic en una expresión azul (izquierda) y luego en su expresión verde equivalente (derecha).</p>
+      <div class="grid-2">
+        <div class="match-col" id="leftCol"></div>
+        <div class="match-col" id="rightCol"></div>
+      </div>
+      <p class="row" style="margin-top:10px;">
+        <button type="button" id="resetMatch">Reiniciar parejas</button>
+      </p>
+      <div class="msg" id="matchMsg"></div>
+    </div>
+
+    <div class="card">
+      <h3>C. Reconocimiento de datos: Tabla de división</h3>
+      <p>Completa los espacios vacíos en la tabla usando la relación entre multiplicación y división.</p>
+      <table>
+        <thead>
+          <tr>
+            <th>División</th>
+            <th>Dividendo</th>
+            <th>Divisor</th>
+            <th>Cociente</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>56 ÷ 7</td>
+            <td>56</td>
+            <td>7</td>
+            <td><input type="number" id="d1" data-ans="8" style="width:90px;"></td>
+          </tr>
+          <tr>
+            <td>27 ÷ 3</td>
+            <td><input type="number" id="d2" data-ans="27" style="width:90px;"></td>
+            <td><input type="number" id="d3" data-ans="3" style="width:90px;"></td>
+            <td><input type="number" id="d4" data-ans="9" style="width:90px;"></td>
+          </tr>
+          <tr>
+            <td><input type="text" id="d5" placeholder="ej: 42 ÷ 6" style="width:110px;"></td>
+            <td>42</td>
+            <td><input type="number" id="d6" data-ans="6" style="width:90px;"></td>
+            <td>7</td>
+          </tr>
+        </tbody>
+      </table>
+      <p><button type="button" class="main" id="checkDiv">Revisar tabla</button></p>
+      <div class="msg" id="divMsg"></div>
+    </div>
+
+    <div class="card">
+      <h3>D. Pictograma: Sabor de helado favorito</h3>
+      <p>En la encuesta de la tienda, cada 🍦 representa <b>4 niños</b>.</p>
+      <div class="bar-wrap"><div class="bar-label">Vainilla (4 🍦)</div><div class="bar-track"><div class="bar-fill" style="width:57%;background:#ffde59;"></div></div><span>4 × 4</span></div>
+      <div class="bar-wrap"><div class="bar-label">Chocolate (2 🍦)</div><div class="bar-track"><div class="bar-fill" style="width:28%;background:#8d6e63;"></div></div><span>2 × 4</span></div>
+      <div class="bar-wrap"><div class="bar-label">Limón (5 🍦)</div><div class="bar-track"><div class="bar-fill" style="width:71%;background:#81c784;"></div></div><span>5 × 4</span></div>
+      <div class="bar-wrap"><div class="bar-label">Chicle (7 🍦)</div><div class="bar-track"><div class="bar-fill" style="width:100%;background:#f48fb1;"></div></div><span>7 × 4</span></div>
+
+      <div class="row" style="margin-top:12px;">
+        <label>¿Cuántos prefieren vainilla? <input type="number" id="ice1" style="width:90px;"></label>
+        <label>¿Cuántos más prefieren limón que chocolate? <input type="number" id="ice2" style="width:90px;"></label>
+        <label>Total de niños encuestados: <input type="number" id="ice3" style="width:90px;"></label>
+      </div>
+      <p><button type="button" class="main" id="checkIce">Revisar datos</button></p>
+      <div class="msg" id="iceMsg"></div>
+    </div>
+
+    <div class="card">
+      <h3>E. Experimento de probabilidad: Canastas de frutas</h3>
+      <p>Observa las dos canastas de la tienda y experimenta sacando una fruta al azar.</p>
+      <div class="grid-2">
+        <div class="basket">
+          <b>Canasta 1 (9 frutas)</b>
+          <div class="fruit-list">🍎🍎🍎🍎 🍐🍐 🍊🍊🍊</div>
+          <p style="font-size:15px;">4 manzanas · 2 peras · 3 naranjas</p>
+          <button type="button" class="teal" id="pick1">Sacar fruta al azar</button>
+          <div class="msg" id="pick1Msg"></div>
+        </div>
+        <div class="basket">
+          <b>Canasta 2 (10 frutas)</b>
+          <div class="fruit-list">🍌🍌🍌🍌 🍋🍋🍋🍋 🍊🍊</div>
+          <p style="font-size:15px;">4 bananos · 4 limones · 2 naranjas</p>
+          <button type="button" class="orange" id="pick2">Sacar fruta al azar</button>
+          <div class="msg" id="pick2Msg"></div>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <p>Clasifica cada suceso como <b>Seguro</b>, <b>Posible</b> o <b>Imposible</b>:</p>
+        <div id="probCls"></div>
+        <div class="msg" id="probClsMsg"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. REFLEXIÓN -->
+  <section id="r" hidden>
+    <h2>3. Reflexión: Pensamos sobre cómo resolvemos</h2>
+
+    <div class="card">
+      <h3>Propiedades que descubrimos hoy</h3>
+      <ul>
+        <li><b>Propiedad conmutativa:</b> cambiar el orden de los factores no cambia el producto (Federico: 9 × 7 = 63 y Juan: 7 × 9 = 63).</li>
+        <li><b>Propiedad asociativa:</b> puedes agrupar los factores de distintas maneras sin cambiar el resultado (Luisa: (4 × 2) × 3 = 4 × (2 × 3) = 24; Tienda: (2 × 6) × 8 = 2 × (6 × 8) = 96).</li>
+        <li><b>Operaciones combinadas:</b> primero resolvemos multiplicaciones o divisiones y luego sumas o restas.</li>
+        <li><b>Probabilidad:</b> un suceso es <i>seguro</i> si siempre ocurre, <i>posible</i> si puede ocurrir o no, e <i>imposible</i> si nunca puede ocurrir.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Diario de estrategia y emociones</h3>
+      <p>1. ¿Qué estrategia te ayudó más cuando un problema tenía varios pasos?</p>
+      <textarea id="ref1" rows="2" placeholder="Escribe tu respuesta..."></textarea>
+      <p>2. ¿Cómo actuaste cuando te encontraste con una dificultad o duda?</p>
+      <textarea id="ref2" rows="2" placeholder="Escribe tu respuesta..."></textarea>
+      <p>3. Escribe una oración con la palabra <i>posible</i>, otra con <i>imposible</i> y otra con <i>seguro</i> usando las frutas de la tienda.</p>
+      <textarea id="ref3" rows="3" placeholder="Ejemplo: Es imposible sacar una piña de la Canasta 1..."></textarea>
+      <p class="row" style="margin-top:10px;">
+        <button type="button" class="main" id="saveRef">Guardar mi reflexión</button>
+      </p>
+      <div class="msg" id="refMsg"></div>
+    </div>
+  </section>
+
+  <!-- 4. ACCIÓN -->
+  <section id="a" hidden>
+    <h2>4. Acción: ¡A practicar en la tienda!</h2>
+
+    <div class="card card-highlight">
+      <h3>Generador de ejercicios</h3>
+      <div class="row">
+        <label>Tipo:
+          <select id="exKind">
+            <option value="mix">Mezclados</option>
+            <option value="comb">Operaciones combinadas</option>
+            <option value="prop">Propiedades (conmutativa/asociativa)</option>
+          </select>
+        </label>
+        <label>Nivel:
+          <select id="exLvl">
+            <option value="1">Nivel 1</option>
+            <option value="2">Nivel 2</option>
+          </select>
+        </label>
+      </div>
+      <p id="exQ" style="font-size:26px;font-weight:800;margin:14px 0;"></p>
+      <form id="exForm" class="row">
+        <input type="number" id="exAns" placeholder="Respuesta" aria-label="Respuesta">
+        <button type="submit" class="main">Revisar</button>
+        <button type="button" id="exNext">Siguiente</button>
+        <button type="button" class="teal" id="exHelp">Pista</button>
+      </form>
+      <div class="msg" id="exFb"></div>
+      <p>⭐ Aciertos: <b id="exScore">0</b> de <b id="exTries">0</b> intentados</p>
+    </div>
+
+    <h3>Problemas cotidianos</h3>
+    <div id="probList"></div>
+
+    <div class="card">
+      <h3>Autoevaluación</h3>
+      <label><input type="checkbox"> Resuelvo operaciones combinadas ordenando bien cada paso.</label><br>
+      <label><input type="checkbox"> Reconozco cuándo un suceso es seguro, posible o imposible.</label><br>
+      <label><input type="checkbox"> Actúo con calma y confianza cuando un ejercicio es difícil.</label>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const all = sel => [...document.querySelectorAll(sel)];
+const mark = (el, ok) => { el.classList.remove('ok', 'no'); el.classList.add(ok ? 'ok' : 'no'); };
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+
+/* Navegación */
+function goTab(tabId) {
+  all('#nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === tabId));
+  all('section').forEach(s => s.hidden = s.id !== tabId);
+  if (tabId === 'e') renderVerifyCtx();
+}
+all('#nav button').forEach(b => b.onclick = () => goTab(b.dataset.t));
+$('goExp').onclick = () => goTab('e');
+
+/* Check-in emocional */
+const emoReplies = {
+  emocionado: '¡Qué buena energía! Úsala para ayudar y disfrutar cada reto.',
+  tranquilo: '¡Excelente! La calma es una superherramienta para pensar con claridad.',
+  curioso: '¡Genial! La curiosidad nos lleva a descubrir estrategias nuevas.',
+  nervioso: '¡Es muy normal! Respira hondo, divide cada problema en pasos pequeños y pide pistas si las necesitas.'
+};
+all('.emo-btn').forEach(btn => {
+  btn.onclick = () => {
+    all('.emo-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    $('emoMsg').textContent = emoReplies[btn.dataset.e];
+  };
+});
+
+/* Guardar respuestas del Contexto */
+const ctxSaved = { ctx1: '', ctx2: '', ctx3: '' };
+$('saveCtx').onclick = () => {
+  ctxSaved.ctx1 = $('ctx1').value.trim();
+  ctxSaved.ctx2 = $('ctx2').value.trim();
+  ctxSaved.ctx3 = $('ctx3').value.trim();
+  $('ctxMsg').textContent = '✔ ¡Respuestas guardadas! Ahora pasa a «2. Experiencia» para reconocer y comprobar los resultados.';
+};
+
+const ctxData = [
+  { id: 'ctx1', title: '1. Luisa (arepas y huevos)', ans: 24, why: '4 × 2 × 3 = 24 huevos de codorniz (propiedad asociativa).' },
+  { id: 'ctx2', title: '2. Federico y Juan (láminas)', ans: 63, why: '9 × 7 = 63 y 7 × 9 = 63 láminas cada uno (propiedad conmutativa).' },
+  { id: 'ctx3', title: '3. La tienda (paquetes de papas)', ans: 96, why: '2 × 6 × 8 = 96 paquetes de papas (propiedad asociativa).' }
+];
+
+function renderVerifyCtx() {
+  const box = $('verifyCtx');
+  box.innerHTML = '';
+  ctxData.forEach(item => {
+    const val = ctxSaved[item.id] || $(item.id).value || '';
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.style.marginBottom = '10px';
+    row.innerHTML = `
+      <span style="min-width:260px;font-weight:700;">${item.title}</span>
+      <input type="number" data-cid="${item.id}" value="${val}" placeholder="Tu respuesta" style="width:115px;">
+      <span class="msg" data-cmsg="${item.id}" style="margin:0;"></span>
+    `;
+    box.appendChild(row);
+  });
+}
+
+$('btnVerifyCtx').onclick = () => {
+  let okCount = 0;
+  ctxData.forEach(item => {
+    const inp = document.querySelector(`[data-cid="${item.id}"]`);
+    const sp = document.querySelector(`[data-cmsg="${item.id}"]`);
+    const ok = Number(inp.value) === item.ans;
+    mark(inp, ok);
+    sp.textContent = ok ? `✔ ¡Exacto! ${item.why}` : `✖ Revisa la multiplicación. Pista: ${item.why.split('(')[0]}`;
+    if (ok) okCount++;
+  });
+  $('verifyCtxMsg').textContent = okCount === 3
+    ? '🎉 ¡Excelente! Reconociste las 3 respuestas correctas.'
+    : `Llevas ${okCount} de 3 correctas. ¡Tú puedes ajustarlas!`;
+};
+
+/* Equivalencias numéricas */
+const eqPairs = [
+  ['270 × 8', '1.456 + 704', 2160],
+  ['1.035 + 8.426', '12.000 − 2.539', 9461],
+  ['2.830 − 2.791', '26 + 13', 39],
+  ['8.450 ÷ 5', '945 + 745', 1690],
+  ['1.284 + 3.456', '790 × 6', 4740]
+];
+let selLeft = null;
+function initMatch() {
+  selLeft = null;
+  $('leftCol').innerHTML = '';
+  $('rightCol').innerHTML = '';
+  $('matchMsg').textContent = '';
+  const rights = [...eqPairs].sort(() => Math.random() - 0.5);
+  eqPairs.forEach(([l, r, v]) => {
+    const d = document.createElement('div');
+    d.className = 'match-item';
+    d.textContent = l;
+    d.dataset.val = v;
+    d.onclick = () => {
+      if (d.classList.contains('matched')) return;
+      all('#leftCol .match-item').forEach(x => x.classList.remove('selected'));
+      d.classList.add('selected');
+      selLeft = d;
+    };
+    $('leftCol').appendChild(d);
+  });
+  rights.forEach(([l, r, v]) => {
+    const d = document.createElement('div');
+    d.className = 'match-item right';
+    d.textContent = r;
+    d.dataset.val = v;
+    d.onclick = () => {
+      if (!selLeft || d.classList.contains('matched')) return;
+      if (selLeft.dataset.val === d.dataset.val) {
+        selLeft.classList.remove('selected');
+        selLeft.classList.add('matched');
+        d.classList.add('matched');
+        selLeft = null;
+        $('matchMsg').textContent = '✔ ¡Bien! Esas dos expresiones son equivalentes.';
+      } else {
+        $('matchMsg').textContent = '✖ No dan el mismo resultado. ¡Intenta otra pareja!';
+      }
+    };
+    $('rightCol').appendChild(d);
+  });
+}
+$('resetMatch').onclick = initMatch;
+initMatch();
+
+/* Tabla de división */
+$('checkDiv').onclick = () => {
+  const checks = [
+    ['d1', 8], ['d2', 27], ['d3', 3], ['d4', 9], ['d6', 6]
+  ];
+  let okAll = true;
+  checks.forEach(([id, ans]) => {
+    const ok = Number($(id).value) === ans;
+    mark($(id), ok);
+    if (!ok) okAll = false;
+  });
+  const txt = $('d5').value.replace(/\s+/g, '').replace('/', '÷');
+  const ok5 = txt === '42÷6';
+  mark($('d5'), ok5);
+  if (!ok5) okAll = false;
+  $('divMsg').textContent = okAll ? '✔ ¡Tabla completa y correcta!' : '✖ Revisa las casillas en rojo.';
+};
+
+/* Pictograma de helados */
+$('checkIce').onclick = () => {
+  const ok1 = Number($('ice1').value) === 16;
+  const ok2 = Number($('ice2').value) === 12;
+  const ok3 = Number($('ice3').value) === 72;
+  mark($('ice1'), ok1); mark($('ice2'), ok2); mark($('ice3'), ok3);
+  $('iceMsg').textContent = (ok1 && ok2 && ok3)
+    ? '✔ ¡Excelente lectura de datos! Vainilla: 16, Limón − Chocolate: 20 − 8 = 12, Total: 72.'
+    : '✖ Recuerda que cada cono vale 4 niños.';
+};
+
+/* Probabilidad canastas */
+const c1 = ['🍎','🍎','🍎','🍎','🍐','🍐','🍊','🍊','🍊'];
+const c2 = ['🍌','🍌','🍌','🍌','🍋','🍋','🍋','🍋','🍊','🍊'];
+$('pick1').onclick = () => { $('pick1Msg').textContent = 'Sacaste: ' + c1[rnd(0, c1.length - 1)]; };
+$('pick2').onclick = () => { $('pick2Msg').textContent = 'Sacaste: ' + c2[rnd(0, c2.length - 1)]; };
+
+const probItems = [
+  ['Sacar una manzana de la Canasta 1.', 'Posible'],
+  ['Sacar un banano de la Canasta 1.', 'Imposible'],
+  ['Sacar una fruta de la Canasta 2.', 'Seguro'],
+  ['Sacar una fresa de la Canasta 2.', 'Imposible']
+];
+probItems.forEach(([txt, ans]) => {
+  const p = document.createElement('p');
+  p.innerHTML = `${txt} <select><option value="">Elige…</option><option>Seguro</option><option>Posible</option><option>Imposible</option></select>`;
+  const s = p.querySelector('select');
+  s.onchange = () => {
+    if (!s.value) { s.className = ''; return; }
+    const ok = s.value === ans;
+    mark(s, ok);
+    $('probClsMsg').textContent = ok ? '✔ ¡Correcto!' : '✖ Observa bien qué frutas hay en esa canasta.';
+  };
+  $('probCls').appendChild(p);
+});
+
+/* Reflexión */
+$('saveRef').onclick = () => {
+  $('refMsg').textContent = '✔ ¡Reflexión guardada para compartir con tu equipo!';
+};
+
+/* Generador de ejercicios */
+let exCur = null, exScore = 0, exTries = 0, exCounted = false;
+function newEx() {
+  exCounted = false;
+  $('exAns').value = '';
+  $('exAns').className = '';
+  $('exFb').textContent = '';
+  const L = Number($('exLvl').value);
+  let k = $('exKind').value;
+  if (k === 'mix') k = rnd(0, 1) ? 'comb' : 'prop';
+  if (k === 'comb') {
+    const a = rnd(2, L === 1 ? 6 : 10), b = rnd(2, 8), c = rnd(5, L === 1 ? 20 : 50);
+    exCur = { r: a * b + c, hint: `Primero calcula ${a} × ${b} y luego suma ${c}.` };
+    $('exQ').textContent = `${a} × ${b} + ${c} = ?`;
+  } else {
+    const a = rnd(2, 6), b = rnd(2, 6), c = rnd(2, 5);
+    exCur = { r: a * b * c, hint: `Puedes agrupar (${a} × ${b}) × ${c} o ${a} × (${b} × ${c}).` };
+    $('exQ').textContent = `${a} × ${b} × ${c} = ?`;
+  }
+}
+$('exForm').onsubmit = e => {
+  e.preventDefault();
+  if ($('exAns').value === '') return;
+  const ok = Number($('exAns').value) === exCur.r;
+  mark($('exAns'), ok);
+  if (!exCounted) {
+    exTries++;
+    if (ok) exScore++;
+    exCounted = true;
+    $('exScore').textContent = exScore;
+    $('exTries').textContent = exTries;
+  }
+  $('exFb').textContent = ok ? '✔ ¡Muy bien!' : '✖ Todavía no. Usa la pista e inténtalo de nuevo.';
+};
+$('exNext').onclick = $('exKind').onchange = $('exLvl').onchange = newEx;
+$('exHelp').onclick = () => { $('exFb').textContent = '💡 ' + exCur.hint; };
+newEx();
+
+/* Problemas cotidianos */
+const probs = [
+  ['Las onces de Felipe', 'Felipe compra 5 yogures a $1.750 cada uno y 4 paquetes de galletas a $800 cada uno. Si paga con un billete de $20.000, ¿cuánto dinero le sobra?', 8050, '5×1.750 = 8.750; 4×800 = 3.200; Total = 11.950; Vueltas = 20.000 − 11.950 = 8.050.'],
+  ['Población de la ciudad', 'Una ciudad tiene 352.480 habitantes y cada año aumenta 21.350. ¿Cuántas personas habrá luego de 7 años?', 501930, '21.350 × 7 = 149.450; 352.480 + 149.450 = 501.930.'],
+  ['Luisa en la cocina', 'Luisa prepara 4 platos con 2 arepas cada uno y 3 huevos de codorniz en cada arepa. ¿Cuántos huevos necesita?', 24, '4 × 2 × 3 = 24 huevos.'],
+  ['Paquetes en la tienda', 'Llegaron 2 cajas con 6 bolsas cada una y 8 paquetes de papas por bolsa. ¿Cuántos paquetes llegaron?', 96, '2 × 6 × 8 = 96 paquetes.']
+];
+probs.forEach(([t, q, r, why], i) => {
+  const f = document.createElement('form');
+  f.className = 'card';
+  f.innerHTML = `<b>${i + 1}. ${t}</b><p>${q}</p><div class="row"><input type="number" required placeholder="Respuesta"><button type="submit">Revisar</button></div><div class="msg"></div>`;
+  f.onsubmit = e => {
+    e.preventDefault();
+    const inp = f.querySelector('input');
+    const ok = Number(inp.value) === r;
+    mark(inp, ok);
+    f.querySelector('.msg').textContent = ok ? '✔ ¡Correcto! ' + why : '✖ Revisa las operaciones paso a paso.';
+  };
+  $('probList').appendChild(f);
+});
+</script>
+</body>
+</html>
